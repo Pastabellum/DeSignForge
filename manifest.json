@@ -1,0 +1,5 @@
+{
+ "manifest_version":3,"name":"ProofPress • CoreBridge","version":"0.1.8",
+ "description":"Copy proof fields from an order or estimate product to Illustrator on request.",
+ "content_scripts":[{"matches":["https://*.corebridge.net/*"],"js":["read.js","button.js"],"run_at":"document_idle"}]
+}

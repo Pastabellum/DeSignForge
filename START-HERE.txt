@@ -1,0 +1,135 @@
+ProofPress 0.3.0   /   Tyler 2027   /   Illustrator pilot
+
+PROOFPRESS 0.3.0
+Proof rulers follow the source document. If General was already set to
+Points, choose your preferred units once under Edit > Preferences > Units.
+On Large Canvas, check the corrected inches in the dialog. Leave Source
+scale at 1 for full-size work. Use 10 only for artwork drawn at 1:10.
+Imported finished sizes are already full size. Check a 300 x 100 inch
+rectangle at 1:1 for 208.333 sq ft per face before sending a live proof.
+
+
+INSTALL
+Extract everything. Keep the new Illustrator folder intact, with both PNG
+files next to ProofPress.jsx. Keep the previous version separately during
+testing. Update Chrome separately using the steps below.
+
+DESIGN + MOCKUP
+Group the site photo and its artwork separately from the production design.
+Name the group Mockup for automatic selection. Select both and choose Create
+proof. In Design + mockup, select the mockup by name, source size and position.
+All other selected items are measured as one design. Group the cut path
+with the design. Review the design-only dimensions before generating.
+Only the design supplies size, area, scale and spot names. The other view
+is labeled not to scale. Auto layout places it beside or below the sign.
+This mode supports one mockup group on one sheet. Selection together still
+measures everything. For mockup-only sheets use the existing NTS option.
+Staff names use the first name or a preferred name in parentheses.
+To test, run Illustrator/Mockup-test.jsx from File > Scripts > Other Script.
+The example is 1:12. Expect a 96 x 48 inch face, 32 square feet, Allen and Ruby.
+
+DIMENSIONS
+The width and height labels sit inside breaks in the dimension lines.
+When imported and selected sizes differ, verify the job and source scale.
+Use selected size x scale only when the artwork is the intended reference.
+
+COREBRIDGE 0.1.8
+Copy the contents of the new Chrome folder over the files in your existing
+unpacked extension folder. In chrome://extensions click Reload on ProofPress.
+Refresh the CoreBridge tab and copy fresh data. Confirm sizes marked estimated.
+
+GREY VIEWING BOX
+Automatic for nonrectangular vector outlines and Circle / ellipse.
+Select the cut path with the design for the most reliable result. A full
+rectangular backing usually keeps the box off. Check the Grey viewing box
+toggle for photos, transparent PNGs, artwork without a cut line, and complex
+groups. The toggle affects only the design. It never changes area or scale
+calculations. Use Circle / ellipse for elliptical area. Other shapes use
+bounding dimensions. Mockup-only proofs skip the box.
+Proof previews convert spots to process color. Open existing source art
+and regenerate older proofs. Saving an old proof again will not update it.
+
+PROOF FIELDS
+Material, Graphics, Finish / Install and both Notes lines are left aligned.
+Faces accepts 1, 2 or blank. When blank, Area / Face stays available and
+Faces and Total Print show dashes. Enter the face count for print totals.
+
+COLOR TARGETS
+Each target uses its source color for an approximate preview. Confirm the
+code against a physical guide. Plain white and print black are excluded.
+Review PMS lets you remove targets or add a named document swatch by code.
+Verify matches by value. Process fills and custom spots can match a unique
+named document swatch in the same color space within 0.001 per channel.
+Review PMS lists conflicting codes. Enter the intended named code manually
+if known. Repeated tints and codes are deduplicated per proof.
+Untagged colors without a unique match are never assigned a nearest PMS.
+Inspect linked images, symbols, meshes, patterns and effects manually.
+Notes stay separate. Long notes can require a wider sheet or editing.
+If a preview is unavailable or a field overflows, check the open proof
+before saving. Automatic PDF saving stops for review.
+
+PMS CHECK
+Run File > Scripts > Other Script and choose PMS-test.jsx beside ProofPress.jsx.
+Use Design + mockup. The synthetic test uses arbitrary RGB previews, never
+production formulas. Expect 7404 C and 1375 C from the gradient, 186 C from a solid and 123 C from text. PMS 300 C is
+on the mockup. PMS 354 C is unused. The measured design is 96 x 48 inches.
+
+BATCH TEST
+In Illustrator choose File > Scripts > Other Script and select
+Illustrator/Two-sheet-test.jsx. It creates a new fictional job. Choose
+All artboards, check Save one PDF if desired, then review both sheets.
+Expect one horizontal sheet at 32 ft² and one vertical sheet at 30 ft² total.
+The test uses the sample files in memory. Close the demo when done.
+
+NORMAL USE
+Open the design in Illustrator. Run Illustrator/ProofPress.jsx.
+1. Choose the source. Selection together uses one sheet. Separate selected
+   designs uses one per selected top-level object in Illustrator's selection
+   order. Group each sign with its own contour first. All artboards follows
+   document order. Empty boards stop generation. Choose Active artboard to
+   avoid unrelated pages. Large batches should be split into smaller jobs.
+2. Check Save one PDF to open a save dialog after generation. Leave unchecked
+   to review and edit in Illustrator before saving a PDF with All artboards.
+3. In Job data paste the CoreBridge line and click Import before editing.
+   Or type the job fields. Use one file number, company and revision throughout.
+   Enter per-sheet quantities, even when a pasted order includes a total.
+   Common job fields carry forward. Production info stays specific to each page.
+   Review each page before continuing. Cancel stops the batch.
+4. Use decimal inches. A 1:10 design needs source scale 10. Click Use selected
+   size x scale to recalculate from artwork. Check imported sizes against art.
+5. Auto orientation picks the larger available drawing scale. Landscape or
+   Portrait forces a page orientation. Scale is valid when printed at 100%.
+   Rectangle uses finished bounds. Circle / ellipse uses pi times width times
+   height divided by four. It changes area only. Mockup (NTS) fits the art,
+   suppresses dimension lines and omits size and area. Enter positive sizes.
+6. Check the four-color test and review instructions above.
+7. Use light gray or charcoal for white artwork. The defaults checkbox
+   remembers only designer, background, dimension visibility and resolution
+   locally. Last checked sheet wins. Next revision increments the editable
+   revision field. Existing PDFs are not read or updated.
+8. ProofPress creates a separate RGB document. Verify the preview order,
+   crop, dimensions, quantities, sides, notes, color targets and page count
+   before sharing. A rasterized preview is not a production master. Automatic
+   PDF saving skips shortened text. Manually check any shortened fields.
+
+BOUNDARIES
+Artboard edges define trim in artboard modes. A clipping mask or a named
+CutContour, PerfCutContour, KissCut, ThruCut, DieCut or TrimPath can define
+selection bounds. These use rectangular extents. A contour does not cut away
+corner pixels. Multiple contours in one selection use their combined bounds.
+Cut lines are omitted from preview. Common named helper groups and layers
+such as Registration Marks, Crop Marks, Grommet Marks, Production Notes and
+PP Ignore are excluded. Untagged marks may remain. Keep your production
+file separate. Verify complex effects, layer opacity, overprints, bleeds,
+locked objects and large-canvas files before approving. Use a clean proof
+copy for unusual artwork. This is a simulated-test build.
+
+COREBRIDGE
+For new installs, if local extensions are allowed, load the Chrome folder
+at chrome://extensions using Developer mode > Load unpacked. Refresh the
+product page. Copy Proof Data works on orders and estimates. Alternatively
+open Chrome/Offline.html and select saved product HTML. No API keys needed.
+Keep exported job HTML and clipboard contents private.
+
+DESIGNFORGE
+Choose Create proof in Studio or the Illustrator extension. See Start here.txt in the main folder.

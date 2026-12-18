@@ -1,0 +1,27 @@
+DeSignForge panel 0.9.10 | ProofPress 0.3.0 | Windows + Illustrator 2026
+
+PROOFPRESS 0.3.0
+Proof rulers follow the source document. If General was already set to
+Points, choose your preferred units once under Edit > Preferences > Units.
+On Large Canvas, check the corrected inches in the dialog. Leave Source
+scale at 1 for full-size work. Use 10 only for artwork drawn at 1:10.
+Imported finished sizes are already full size. Check a 300 x 100 inch
+rectangle at 1:1 for 208.333 sq ft per face before sending a live proof.
+
+
+If your shop allows manual extensions, use File Explorer. No PowerShell needed.
+1. Close Illustrator. Extract All into a fresh folder in Downloads.
+2. Enter %APPDATA%\Adobe\CEP\extensions in the File Explorer address bar.
+   If needed, create CEP then extensions under %APPDATA%\Adobe.
+3. Move any existing com.designforge.proof folder to a fresh backup folder
+   in Documents outside extensions. Do not merge two versions.
+4. Copy the extracted com.designforge.proof folder into extensions.
+   Check this path for accidental extra nesting.
+   %APPDATA%\Adobe\CEP\extensions\com.designforge.proof\CSXS\manifest.xml
+5. Open Illustrator 2026 and choose Window > Extensions > DeSignForge.
+   With artwork open, use Create proof in the panel. Symbols are in desktop Studio and Illustrator native libraries.
+
+To revert, close Illustrator, move the new folder out and restore the backup.
+The desktop app and Chrome extension remain unchanged.
+
+For symbol packs, open Studio 1.0 RC1 and see Start here.txt.

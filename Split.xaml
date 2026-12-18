@@ -1,0 +1,34 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="DeSignForge    /    PDF panel splitter" Width="1030" Height="706" MinWidth="870" MinHeight="610" Background="#EDF2F5" Foreground="#152D42" WindowStartupLocation="CenterOwner" FontFamily="Segoe UI" FontSize="14">
+<Window.Resources>
+<Style TargetType="Button"><Setter Property="Padding" Value="12,8"/><Setter Property="Foreground" Value="#193952"/><Setter Property="Background" Value="#E8EFF3"/><Setter Property="Cursor" Value="Hand"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button"><Border Name="bg" Background="{TemplateBinding Background}" CornerRadius="5" Padding="{TemplateBinding Padding}"><ContentPresenter HorizontalAlignment="Center"/></Border><ControlTemplate.Triggers><Trigger Property="IsEnabled" Value="False"><Setter TargetName="bg" Property="Opacity" Value=".45"/></Trigger><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bg" Property="Opacity" Value=".8"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>
+<Style TargetType="TextBox"><Setter Property="Padding" Value="7,6"/><Setter Property="BorderBrush" Value="#C3D0DB"/></Style>
+<Style TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/></Style>
+</Window.Resources>
+<DockPanel Background="#EDF2F5">
+<DockPanel DockPanel.Dock="Top" Background="#12293D" LastChildFill="True">
+<Button DockPanel.Dock="Right" Name="Open" Margin="12,16,24,16" FontWeight="SemiBold" Background="#7CE5C8">Open print PDF…</Button>
+<ComboBox DockPanel.Dock="Right" Name="Pages" VerticalAlignment="Center" MinWidth="90" Padding="8,6" Visibility="Collapsed"/>
+<StackPanel Margin="24,13"><TextBlock FontSize="21" FontWeight="SemiBold" Foreground="White">Panel splitter</TextBlock><TextBlock Name="File" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" FontSize="12" Foreground="#A4C8DA">Local PDF • Original file stays intact</TextBlock></StackPanel>
+</DockPanel>
+<Border DockPanel.Dock="Right" Background="White" Width="292" Padding="19,19">
+<DockPanel><Button Name="Export" DockPanel.Dock="Bottom" Foreground="White" Background="#007965" FontWeight="SemiBold" Padding="8,12" IsEnabled="False">Export numbered PDFs…</Button>
+<TextBlock Name="State" Margin="0,12" DockPanel.Dock="Bottom" FontWeight="SemiBold">Open a PDF to start.</TextBlock>
+<ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel>
+<TextBlock FontSize="11" FontWeight="Bold" Foreground="#557488" Margin="0,0,0,10">PRINT LIMITS   /   INCHES</TextBlock>
+<TextBlock>Usable roll width</TextBlock><TextBox Name="Limit" Margin="0,4,0,10" ToolTip="Enter the actual printable width after margins."/>
+<UniformGrid Columns="2"><StackPanel Margin="0,0,5,0"><TextBlock>Overlap</TextBlock><TextBox Name="Overlap" Text="0.5" Margin="0,4,0,0"/></StackPanel><StackPanel Margin="5,0,0,0"><TextBlock>PDF scale   1 :</TextBlock><TextBox Name="Scale" Text="1" Margin="0,4,0,0"/></StackPanel></UniformGrid>
+<TextBlock Margin="0,8,0,13" FontSize="12" Foreground="#526C81">Half of the overlap extends past each side of the seam.</TextBlock>
+<ComboBox Name="Axis" SelectedIndex="0" Padding="7"><ComboBoxItem>Vertical seams   /   left to right</ComboBoxItem><ComboBoxItem>Horizontal seams   /   top to bottom</ComboBoxItem></ComboBox>
+<DockPanel Margin="0,10"><Button DockPanel.Dock="Right" Name="Fit">Auto fit</Button><Button DockPanel.Dock="Left" Name="Minus">−</Button><Button DockPanel.Dock="Right" Name="Plus" Margin="0,0,6,0">+</Button><TextBlock Name="Number" VerticalAlignment="Center" HorizontalAlignment="Center">2 panels</TextBlock></DockPanel>
+<TextBlock FontSize="12" Foreground="#526C81" Name="Measure">Seam from left (in)</TextBlock>
+<DockPanel Margin="0,4,0,8"><ComboBox Name="Which" DockPanel.Dock="Left" Width="62" Padding="6" Margin="0,0,5,0"/><Button Name="Move" DockPanel.Dock="Right" Padding="10,6" Margin="5,0,0,0">Set</Button><TextBox Name="Position"/></DockPanel>
+<Separator Margin="0,4,0,12"/><TextBlock FontWeight="Bold" FontSize="11" Foreground="#557488" Margin="0,0,0,8">OUTPUT WIDTHS   /   WITH OVERLAP</TextBlock>
+<StackPanel Name="Rows"/>
+</StackPanel></ScrollViewer></DockPanel></Border>
+<DockPanel Margin="22">
+<TextBlock DockPanel.Dock="Top" Name="Dimensions" FontWeight="SemiBold" FontSize="17" Margin="0,0,0,12">Preview</TextBlock>
+<TextBlock DockPanel.Dock="Bottom" Name="Hint" Foreground="#486379" Margin="0,14,0,0">Drag a seam over the artwork. Red panels exceed the usable width.</TextBlock>
+<Border CornerRadius="8" Background="#DCE5EB" AllowDrop="True" Name="Drop"><Grid><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Name="Empty" FontSize="17" Foreground="#4A687B">Drop a print PDF here</TextBlock><Canvas Name="View" Background="Transparent" ClipToBounds="True"/></Grid></Border>
+</DockPanel></DockPanel></Window>
+
+

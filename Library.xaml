@@ -1,0 +1,44 @@
+﻿<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="DeSignForge   /   Studio" Width="1210" Height="788" MinWidth="1040" MinHeight="660" WindowStartupLocation="CenterScreen" FontFamily="Segoe UI" FontSize="14" Background="#F2F4F7" Foreground="#172634">
+<Window.Resources>
+<Style TargetType="Button"><Setter Property="Background" Value="#E8EEF2"/><Setter Property="Foreground" Value="#20354A"/><Setter Property="Padding" Value="11,7"/><Setter Property="Cursor" Value="Hand"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button"><Border Name="box" CornerRadius="6" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}"><ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/></Border><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="box" Property="Opacity" Value=".79"/></Trigger><Trigger Property="IsPressed" Value="True"><Setter TargetName="box" Property="Opacity" Value=".58"/></Trigger><Trigger Property="IsEnabled" Value="False"><Setter TargetName="box" Property="Opacity" Value=".4"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>
+<Style TargetType="TextBox"><Setter Property="Padding" Value="9,7"/><Setter Property="BorderBrush" Value="#CDD9E1"/><Setter Property="VerticalContentAlignment" Value="Center"/></Style>
+<Style TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/></Style>
+</Window.Resources>
+<Grid Background="#F2F4F7"><Grid.ColumnDefinitions><ColumnDefinition Width="202"/><ColumnDefinition/><ColumnDefinition Width="268"/></Grid.ColumnDefinitions>
+<DockPanel Background="#142638" LastChildFill="True">
+<StackPanel DockPanel.Dock="Top" Margin="18,18,10,9"><TextBlock FontSize="21" FontWeight="Bold" Foreground="White">DeSignForge</TextBlock><TextBlock Foreground="#74DFBE" FontSize="11" Margin="1,5">STUDIO     /     1.0 RC3</TextBlock></StackPanel>
+<StackPanel DockPanel.Dock="Bottom" Margin="12,0,12,10"><TextBlock Text="PRODUCTION" FontWeight="SemiBold" FontSize="11" Foreground="#98B8C9" Margin="6,0,0,7"/><Button Name="Split" Foreground="#143447" Background="#73E0BE" Margin="0,0,0,6" FontWeight="SemiBold">Panel splitter</Button><Button Name="ProofPress" Background="#73E0BE" Foreground="#143447" Margin="0,0,0,6" FontWeight="SemiBold">Create proof...</Button><Button Name="Hardware" Background="#284359" Foreground="White" Margin="0,0,0,6">Proof hardware</Button><Button Name="Banner" Margin="0,0,0,12" Foreground="White" Background="#284359" FontWeight="SemiBold">Banner setup</Button><Button Name="Sources" Background="#284359" Foreground="White">Manage folders</Button><Button Name="Guide" Margin="0,6,0,0" Background="Transparent" Foreground="#C3D4DE">Setup guide</Button><TextBlock Text="created by Allen Dannhaeuser" Foreground="#B6C7D4" FontSize="10" HorizontalAlignment="Center" Margin="0,8,0,0"/></StackPanel>
+<ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel Margin="12,0"><TextBlock Text="DESIGN ELEMENTS" FontWeight="SemiBold" FontSize="11" Foreground="#98B8C9" Margin="6,0,0,7"/><ComboBox Name="DesignType" Padding="6" Margin="0,0,0,6"/><Button Name="AddSymbol" Visibility="Collapsed" Background="#73E0BE" Foreground="#143447" Margin="0,0,0,5" ToolTip="Create or choose an Illustrator symbol library"><TextBlock TextAlignment="Center" TextWrapping="Wrap" Text="Save Selection as Symbol"/></Button><StackPanel Name="Nav"/></StackPanel></ScrollViewer></DockPanel>
+<DockPanel Grid.Column="1" Margin="20,22,14,12">
+<StackPanel DockPanel.Dock="Top"><DockPanel><Button Name="FolderShortcut" Visibility="Collapsed" DockPanel.Dock="Right" Margin="6,0,0,0"/><Button DockPanel.Dock="Right" Name="Rescan">Refresh</Button><TextBlock Name="Heading" FontWeight="SemiBold" FontSize="22"/></DockPanel>
+<DockPanel Margin="0,16,0,9"><ComboBox Name="Family" DockPanel.Dock="Left" Width="205" Padding="6" Margin="0,0,6,0" ToolTip="Choose a pack, folder or library"/><Button Name="Clear" DockPanel.Dock="Right" Margin="6,0,0,0">Clear</Button><TextBox Name="Query" ToolTip="Search by name, folder, tags or use. Ctrl + F"/></DockPanel>
+<StackPanel Name="PackTools" Visibility="Collapsed" Margin="0,2,0,12">
+<WrapPanel><Button Name="NewPack" Background="#007561" Foreground="White" Margin="0,0,5,4">+ New pack</Button>
+<Button Name="ConnectPack" Margin="0,0,5,4" ToolTip="Browse an existing .ai symbol library without moving it">Connect pack</Button>
+<Button Name="SyncPack" Margin="0,0,5,4" ToolTip="Read the selected library again in Illustrator">Refresh pack</Button>
+<Button Name="PackReport" Margin="0,0,5,4" ToolTip="View the most recent Illustrator symbol check">Pack report</Button><Button Name="ExportPack" Margin="0,0,5,4">Share copy</Button>
+<Button Name="LocalCopy" Margin="0,0,5,4" ToolTip="Duplicate the selected pack in your Illustrator Symbols folder">Make local copy</Button>
+<Button Name="Disconnect" Margin="0,0,5,4" ToolTip="Forget this connection. The file stays in place.">Disconnect</Button></WrapPanel>
+<TextBlock Name="PackStatus" Foreground="#006356" FontSize="13" Margin="1,4,0,0"/></StackPanel>
+<TextBlock Name="Count" Foreground="#53697E" FontSize="12" Margin="1,0,0,12"/></StackPanel>
+<DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0"><Button DockPanel.Dock="Right" Name="Next">Next  ›</Button><Button DockPanel.Dock="Right" Name="Prev" Margin="0,0,6,0">‹  Back</Button><TextBlock Name="Page" VerticalAlignment="Center" FontSize="12" Foreground="#51697E"/></DockPanel>
+<ScrollViewer Name="Scroll" VerticalScrollBarVisibility="Auto"><WrapPanel Name="Cards"/></ScrollViewer></DockPanel>
+<Border Grid.Column="2" Background="White" Padding="17,26,17,12"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Name="Details">
+<TextBlock Foreground="#547080" FontSize="11" FontWeight="Bold">SELECTED ASSET</TextBlock>
+<TextBlock Name="Title" FontSize="20" FontWeight="SemiBold" Margin="0,12,0,8"/>
+<TextBlock Name="Kind" Foreground="#007864" FontWeight="SemiBold"/>
+<TextBlock Name="PathLabel" FontSize="12" Foreground="#577084" Margin="0,8,0,14"/>
+<Button Name="Action" Background="#007561" Foreground="White" FontWeight="SemiBold"/>
+<StackPanel Name="ArtTools" Visibility="Collapsed"><Button Name="EmbedArt" Margin="0,6,0,0">Place Embedded</Button>
+<Button Name="ArtSymbol" Margin="0,6,0,0">Save as Symbol</Button>
+<Button Name="CopyArt" Margin="0,6,0,0">Copy file path</Button></StackPanel>
+<UniformGrid Columns="2" Margin="0,7,0,0"><Button Name="Star" Margin="0,0,4,0" Padding="4,9"/><Button Name="Reveal">Show file</Button></UniformGrid>
+<TextBlock Name="Feedback" Foreground="#007561" Margin="0,8,0,4" FontWeight="SemiBold"/>
+<TextBlock Name="Tip" LineHeight="20" Margin="0,5,0,14"/>
+<TextBlock FontSize="11" Foreground="#547080" FontWeight="Bold">SEARCH TAGS</TextBlock>
+<TextBox Name="Tags" Margin="0,7,0,6" ToolTip="Try client names or words like western, vintage or fleet"/>
+<Button Name="SaveTags">Save tags</Button>
+<TextBlock Name="Msg" Foreground="#537085" FontSize="12" Margin="0,16,0,0"/>
+</StackPanel></ScrollViewer></Border></Grid></Window>
+
+

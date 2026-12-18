@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ExtensionManifest Version="7.0" ExtensionBundleId="com.designforge.proof" ExtensionBundleName="DeSignForge" ExtensionBundleVersion="0.9.10" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+<ExtensionList><Extension Id="com.designforge.proof.panel" Version="0.9.10"/></ExtensionList>
+<ExecutionEnvironment>
+<HostList><Host Name="ILST" Version="[30.0,30.99]"/></HostList>
+<LocaleList><Locale Code="All"/></LocaleList>
+<RequiredRuntimeList><RequiredRuntime Name="CSXS" Version="11.0"/></RequiredRuntimeList>
+</ExecutionEnvironment>
+<DispatchInfoList><Extension Id="com.designforge.proof.panel"><DispatchInfo>
+<Resources><MainPath>./index.html</MainPath><ScriptPath>./host.jsx</ScriptPath></Resources>
+<Lifecycle><AutoVisible>true</AutoVisible></Lifecycle>
+<UI><Type>Panel</Type><Menu>DeSignForge</Menu><Geometry><Size><Height>480</Height><Width>304</Width></Size><MinSize><Height>215</Height><Width>170</Width></MinSize></Geometry></UI>
+</DispatchInfo></Extension></DispatchInfoList>
+</ExtensionManifest>
