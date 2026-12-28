@@ -1,13 +1,9 @@
 # Handoff
 
-Chrome 1.3.2 preview on 95985b638f with the Start Job 1.2.1 extension. Studio RC3, Illustrator and the historical package manifest are unchanged.
+Chrome 1.4.0 on eaca80c90b with the Start Job 1.2.1 extension. The only new drafting entry point is Draft Email on an order. No queue reader, desktop viewer or Studio RC3 installer change. See FollowUps/README.md.
 
-Full plugin preview ZIP SHA256 e010e1aea55c073219be82ff832389eebd5f14b0b6a893b43e7ed70bf8fe6050. GitHub includes the incremental update and rebuild instructions in FollowUps/. No tenant data or installer runtime in this update.
+Full plugin ZIP SHA256 a8993fad23be6eb8b392133bb4f561a5283dd5722ae2a3b038283cccc4e16ea5.
 
-Passed locally: node units.js, node dimensions.js, node library-test.js, preview check.cjs, extension JS syntax, ZIP integrity, Chromium FollowUps/test.cjs against synthetic queues and three saved HTML layouts populated with synthetic rows and mocked storage and Gmail opens.
+Passed locally: node units.js, node dimensions.js, node library-test.js, preview check.cjs, extension JS syntax, ZIP integrity, Chromium FollowUps/test.cjs and a saved order structure with simulated contact loading. No live emails.
 
-Also passed the isolated-world Chromium grid test with jQuery 1.7.2 and DataTables 1.9.1 using 20 synthetic products on each saved table layout, including hidden assignments, filtering, sorting and estimate prefixes. Checked shared mailbox settings, per-login signatures and scoped search URLs.
-
-FollowUps/reload-test.cjs reproduced a rejected extension storage read on old versions and passed after the fix. The test simulates invalidation in Chromium. Real Windows extension reload remains unverified. Refresh all open CoreBridge tabs after installation.
-
-Next check Windows installation, live row and contact mapping, account selection, and Illustrator 300 × 100 inches (208.333 square feet per face) then cancel and verify units. No live emails tested. Status changes require manual logging.
+Next verify live contact loading and Gmail account selection, Windows installer, and Illustrator 300 × 100 inches (208.333 square feet per face) and cancel with units preserved.

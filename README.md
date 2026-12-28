@@ -1,6 +1,6 @@
 # DeSignForge Studio 1.0 RC3
 
-**[Chrome 1.3.2 preview for Start Job 1.2.1](FollowUps/README.md)** handles stale tabs after extension reloads and includes shared Gmail settings, personal signatures and hidden-column assignment detection. The Studio RC3 installer below remains separate.
+**[Chrome 1.4.0 for Start Job](FollowUps/README.md)** replaces the Chrome queue panel with Draft Email on the current CoreBridge order. The Studio RC3 installer below remains separate.
 
 Created by Allen Dannhaeuser. Windows x64 and Illustrator 2026 release candidate.
 

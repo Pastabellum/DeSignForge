@@ -1,17 +1,15 @@
-# DeSignForge Chrome 1.3.2 preview
+# DeSignForge Chrome 1.4.0 · Order email
 
-For an existing Start Job 1.2.1, 1.3.0 or 1.3.1 installation, download this repository and extract it. Run Update Chrome.cmd from this folder with followups.js and queue-reader.js beside it. It backs up the installed Chrome folder before changing the manifest and adding followups.js. To restore, copy that backup over the installed Chrome folder. Reload DeSignForge in chrome://extensions and refresh every open CoreBridge tab after saving work. Older tabs can log an invalidated extension context until refreshed. The only new permission is local extension storage. No Studio or Illustrator reinstall is needed.
+For a workstation already running Start Job 1.2.1 or Chrome 1.3.x, extract the repository and run Update Chrome.cmd with followups.js beside it. This backs up the installed Chrome folder and removes the queue reader from the manifest. For the full plugin ZIP, use Install.cmd. Reload DeSignForge at chrome://extensions and refresh all CoreBridge tabs. The Studio installer is unchanged.
 
-Open Settings and confirm Store Gmail once per Chrome profile and CoreBridge store. The old address is suggested only to the designer who saved it. Save to share the address locally. Repeat on other workstations. Use separate CoreBridge logins. Each login keeps its own signature, templates, timing and tracking. Local filtering does not restrict access within the shared Gmail mailbox.
+## Draft Email
 
-Check your signature name and job title. The default comes from the CoreBridge designer list and uses a nickname in parentheses when present. Turn off Include my signature if Gmail already supplies it. Check the From address in Gmail. No Gmail API or inbox access. Draft in Gmail opens a new message. Copy + find copies your signed text and searches the order number with the customer as sender, recipient or CC. Leave To blank to search by order number alone. Check the conversation before pasting into Reply. Attach the correct PDF manually.
+On an order or estimate, choose Draft Email in the order header. DeSignForge reads the current order only and may open Order Contact to load the address. Verify the recipient. Multiple, inactive or missing contacts require manual entry. The button defaults to a follow-up. Estimates also offer an initial proof template. Choose Open Gmail, check the From address, attach any proof and send manually.
 
-- Estimate queue supports initial proofs and reminders. Log proof sent after sending, including after revisions. Use the actual sent date for existing work.
-- WIP uses CoreBridge for the original proof. Log proof sent here or in Awaiting Approval. WIP itself never prompts a reminder.
-- Awaiting Approval shows your visible assigned products grouped by order. Review the products before contacting the customer. Log follow-up sent only after sending. Reset tracking on approval or mark Revisions to pause. A new proof resets the reminder count.
-- Five weekdays by default, excluding weekends only. Local dates do not sync across devices. CoreBridge rows outside the current page or filter are excluded. Check Gmail for replies first. Clearing extension storage or uninstalling can remove local history.
-- If matching fails, check Diagnostics. It reports counts, column information and whether the assignment came from the HTML or the DataTables grid. The page-side reader checks the hidden Designer ID against the signed-in user for rendered rows. Unknown assignments are skipped. Approved proof products are excluded from reminders. E-prefixed estimates and paid orders have separate histories. Customer contact fields may need manual entry. No guessed addresses or automatic sends.
+Confirm the shared store address and your signature under Gmail, signature and templates. If Gmail handles your signature, turn off Include signature. Saved preferences are per CoreBridge login apart from the shared mailbox on this Chrome profile. Enable direct opening for one-click follow-ups with a single contact. Shift-click Draft Email to change settings or select the initial template.
 
-For maintainers, run python FollowUps/build.py PATH_TO_EXTRACTED_1.2.1 on a copy of the workstation preview to build the full extension. Run node FollowUps/test.cjs with Playwright and Chromium installed. CHROME can override the executable. An optional directory argument reads saved queue structures offline with synthetic rows. Keep tenant files and HTML captures out of Git.
+No inbox access or automatic sending. Queue UI and scanning are removed. Previous tracking records remain in local storage, unused. A missing assignment is not proof of ownership. Verify the order before drafting.
 
-For the dynamic grid regression, run node FollowUps/grid-test.cjs PATH_TO_JQUERY_1.7.2 PATH_TO_DATATABLES_1.9.1 with an optional saved page directory. This uses a separate script world and synthetic assignments.
+## Development
+
+Run python FollowUps/build.py PATH_TO_EXTRACTED_PREVIEW on a working copy of Start Job 1.2.1 or the 1.3.x release. Run node FollowUps/test.cjs with Playwright and Chromium installed. CHROME can override the browser executable. Keep customer pages out of Git.
