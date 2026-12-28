@@ -92,7 +92,10 @@
   const modal=add(root,'dialog');
   const button=(p,t,fn,primary=false)=>{
     const b=add(p,'button',t);b.type='button';b.className=primary?'primary':'';
-    b.onclick=async()=>{try{await fn()}catch(e){alert('DeSignForge: '+e.message)}};
+    b.onclick=async()=>{
+      if(stopped)return;
+      try{ensureActive();await fn()}catch(e){if(!invalidated(e))alert('DeSignForge: '+e.message)}
+    };
     return b;
   };
   function field(label,value,type='text'){
@@ -217,7 +220,42 @@
     button(log,'Snooze 1 business day',()=>save({...r,snooze:day()}));
     button(log,'Reset tracking',()=>{if(confirm('Clear local dates for this job?'))return save({});});
   }
+  // Chrome can leave the old content script in a tab after an extension reload.
+  // Discard pending reads and detach observers before asking for a fresh page.
+  let timer, stopped=false;
+  const observer=new MutationObserver(refresh);
+  function ensureActive(){
+    if(stopped || !globalThis.chrome?.storage?.local || (chrome.runtime && !chrome.runtime.id))
+      throw Error('Extension context invalidated.');
+  }
+  function invalidated(error){
+    if(stopped)return true;
+    if(!/extension context invalidated/i.test(String(error)))return false;
+    stopped=true;
+    generation++;
+    clearTimeout(timer);
+    observer.disconnect();
+    document.removeEventListener('dsf-reader-ready',refresh);
+    if(modal.open)modal.close();
+    modal.replaceChildren();
+    list.replaceChildren();
+    bar.replaceChildren();
+    add(bar,'b','DeSignForge · Extension reloaded');
+    info.textContent='Refresh this CoreBridge tab to reconnect. Save any unsaved work first.';
+    return true;
+  }
   async function render(){
+    if(stopped)return;
+    try{ensureActive();await drawQueue()}
+    catch(e){
+      if(!invalidated(e)){
+        list.replaceChildren();
+        info.textContent='Queue unavailable. Refresh this CoreBridge tab.';
+        console.error('DeSignForge queue refresh failed',e);
+      }
+    }
+  }
+  async function drawQueue(){
     const seq=++generation;
     const {jobs,skipped,index,stats}=scan();
     const data=await chrome.storage.local.get([mailboxKey,prefix+'settings',...[...jobs.keys()].map(key)]);
@@ -245,16 +283,18 @@
   button(bar,'Diagnostics',()=>{
     const {jobs,skipped,index,stats}=scan();
     open('Queue diagnostics');
-    const report=JSON.stringify({version:'1.3.1',queue,designerColumn:index,rows:$('tblQueue')?.tBodies[0]?.rows.length,matched:jobs.size,skipped,...stats},null,2);
+    const report=JSON.stringify({version:'1.3.2',queue,designerColumn:index,rows:$('tblQueue')?.tBodies[0]?.rows.length,matched:jobs.size,skipped,...stats},null,2);
     add(modal,'pre',report);button(modal,'Copy counts',()=>navigator.clipboard.writeText(report));
   });
   const toggle=button(bar,'Collapse',()=>{list.hidden=!list.hidden;toggle.textContent=list.hidden?'Show jobs':'Collapse';});
   $('divQueueTable')?.before(host);
   if(!host.isConnected)$('tblQueue').before(host);
-  let timer;
-  function refresh(){clearTimeout(timer);timer=setTimeout(render,180);}
-  new MutationObserver(refresh).observe($('divQueueTable')||$('tblQueue'),{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class','style','hidden']});
-  chrome.storage.onChanged.addListener((changes,area)=>{if(area==='local' && Object.keys(changes).some(k=>k===mailboxKey || k.startsWith(prefix)))refresh();});
-  document.addEventListener('dsf-reader-ready',refresh);
-  render();
+  function refresh(){if(stopped)return;clearTimeout(timer);timer=setTimeout(render,180);}
+  observer.observe($('divQueueTable')||$('tblQueue'),{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class','style','hidden']});
+  try{
+    ensureActive();
+    chrome.storage.onChanged.addListener((changes,area)=>{if(area==='local' && Object.keys(changes).some(k=>k===mailboxKey || k.startsWith(prefix)))refresh();});
+    document.addEventListener('dsf-reader-ready',refresh);
+    render();
+  }catch(e){if(!invalidated(e))throw e}
 })();

@@ -4,9 +4,9 @@ import sys, json, shutil
 base = Path(sys.argv[1]) / 'Chrome'
 path = base / 'manifest.json'
 manifest = json.loads(path.read_text(encoding='utf-8'))
-if manifest['version'] not in ('1.2.1','1.3.0','1.3.1') or not (base/'job.js').is_file():
+if manifest['version'] not in ('1.2.1','1.3.0','1.3.1','1.3.2') or not (base/'job.js').is_file():
     sys.exit('Expected DeSignForge Start Job 1.2.1')
-manifest.update(version='1.3.1',name='DeSignForge | Start Job, ProofPress & Follow-Ups',
+manifest.update(version='1.3.2',name='DeSignForge | Start Job, ProofPress & Follow-Ups',
                 description='Design queue reminders, Gmail compose links, job setup and proof data.')
 if 'storage' not in manifest['permissions']:
     manifest['permissions'].append('storage')

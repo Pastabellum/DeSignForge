@@ -1,6 +1,6 @@
-# DeSignForge Chrome 1.3.1 preview
+# DeSignForge Chrome 1.3.2 preview
 
-For an existing Start Job 1.2.1 or 1.3.0 installation, download this repository and extract it. Run Update Chrome.cmd from this folder with followups.js and queue-reader.js beside it. It backs up the installed Chrome folder before changing the manifest and adding followups.js. To restore, copy that backup over the installed Chrome folder. Reload DeSignForge in chrome://extensions and refresh CoreBridge. The only new permission is local extension storage. No Studio or Illustrator reinstall is needed.
+For an existing Start Job 1.2.1, 1.3.0 or 1.3.1 installation, download this repository and extract it. Run Update Chrome.cmd from this folder with followups.js and queue-reader.js beside it. It backs up the installed Chrome folder before changing the manifest and adding followups.js. To restore, copy that backup over the installed Chrome folder. Reload DeSignForge in chrome://extensions and refresh every open CoreBridge tab after saving work. Older tabs can log an invalidated extension context until refreshed. The only new permission is local extension storage. No Studio or Illustrator reinstall is needed.
 
 Open Settings and confirm Store Gmail once per Chrome profile and CoreBridge store. The old address is suggested only to the designer who saved it. Save to share the address locally. Repeat on other workstations. Use separate CoreBridge logins. Each login keeps its own signature, templates, timing and tracking. Local filtering does not restrict access within the shared Gmail mailbox.
 
