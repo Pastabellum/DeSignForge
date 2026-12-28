@@ -1,10 +1,10 @@
-# DeSignForge Chrome 1.4.1 · Order email
+# DeSignForge Chrome 1.4.2 · Order email
 
 For a workstation already running Start Job 1.2.1 or Chrome 1.3.x or 1.4.0, extract the repository and run Update Chrome.cmd with button.js and followups.js beside it. This backs up the installed Chrome folder and removes the queue reader from the manifest. For the full plugin ZIP, use Install.cmd. Reload DeSignForge at chrome://extensions and refresh all CoreBridge tabs. The Studio installer is unchanged.
 
 ## Draft Email
 
-On product pages, Draft Email sits beside Order View and Copy Proof Data. Clicking it loads the linked CoreBridge order temporarily in a same-site frame and checks the user, order ID and number before reading Order Contact. If the site blocks this, use Draft Email on Order Contact directly. On the order page the button stays in the header. An unverified name leaves the first name empty and uses “Hi there” until you edit it. Verify the recipient. Multiple, inactive or missing contacts require manual entry. The button defaults to a follow-up. Estimates also offer an initial proof template. Choose Open Gmail, check the From address, attach any proof and send manually.
+On product pages, Draft Email sits beside Order View and Copy Proof Data. Clicking it loads the linked CoreBridge order temporarily in a same-site frame and checks the user, order ID and number before reading Order Contact. If the site blocks this, use Draft Email on Order Contact directly. On the order page the button stays in the header. The reader also checks the visible contact heading above the email table. An unverified name leaves the first name empty and uses “Hi there” until you edit it. Verify the recipient. Multiple, inactive or missing contacts require manual entry. The button defaults to a follow-up. Estimates also offer an initial proof template. Choose Open Gmail, check the From address, attach any proof and send manually.
 
 Confirm the shared store address and your signature under Gmail, signature and templates. Save settings or Open Gmail remembers your name locally for this login. Cancel alone does not save. If Gmail handles your signature, turn off Include signature. Saved preferences are per CoreBridge login apart from the shared mailbox on this Chrome profile. Enable direct opening for one-click follow-ups with a single contact. Shift-click Draft Email to change settings or select the initial template.
 

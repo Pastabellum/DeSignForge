@@ -37,8 +37,25 @@
     return {number:(estimate?'E-':'')+digits,estimate,contact:data.OrderContact||{},id:data.Id,owner:Number(assignment()?.value||data.DesignUserId)||0};
   }
   const missing=note=>({to:'',first:'',note});
+  // CoreBridge can render the contact as plain text above the email table,
+  // without an id, form field or label. Use only the visible card heading.
+  function cardHeading(panel,address){
+    const text=(panel.innerText||'').normalize('NFC').replace(/\u00a0/g,' ');
+    const at=text.toLowerCase().indexOf(address);
+    const before=(at<0?text:text.slice(0,at));
+    const label=/\be[‐‑–-]?mail(?:\s+address)?\s*:/i.exec(before);
+    if(!label && at<0)return '';
+    const lines=before.slice(0,label?.index??before.length)
+      .split(/[\r\n\t]+/).map(s=>s.trim().replace(/\s+/g,' '))
+      .filter(s=>s&&!/^(?:order contact|contact information|contact details|edit|edit contact|e-?mail)\s*:?$/i.test(s));
+    if(lines.length!==1)return '';
+    const value=lines[0].replace(/^(?:mr|mrs|ms|miss|dr)\.?\s+/i,'');
+    if(/\b(?:contact|company|account|address|group|sales|designer|order|customer|inc|corp|llc|ltd|services|information|billing|shipping|select|unknown|name|phone|work|details|primary|default)\b/i.test(value))return '';
+    if(!/^[\p{L}][\p{L}\p{M}.’'-]*(?:,? +[\p{L}][\p{L}\p{M}.’'-]*){1,5}$/u.test(value))return '';
+    return value;
+  }
   function contact(doc){
-    const panel=doc.getElementById('divLoadOrderContact')||doc.getElementById('divContact');
+    const panel=doc.getElementById('divContact')||doc.getElementById('divLoadOrderContact');
     if(!panel)return missing('Open Order Contact to verify the recipient.');
     const visible=n=>n.getClientRects().length && doc.defaultView.getComputedStyle(n).visibility!=='hidden';
     const inactive=doc.querySelector('#ovContactTab .contactAlert');
@@ -60,13 +77,14 @@
       if(/firstname(?:text|value)?$/i.test(key))name(value,names);
       else if(/(?:contactname|fullname|lblname)$/i.test(key))name(value,full);
       const label=n.innerText?.trim().replace(/:$/,'').trim();
-      if(/^(first name|contact name|order contact|name)$/i.test(label)){
+      if(/^(first name|contact name|name)$/i.test(label)){
         const next=n.nextElementSibling||n.closest('td')?.nextElementSibling;
         if(next&&visible(next))name(next.value||next.innerText,/^first/i.test(label)?names:full);
       }
     }
     for(const m of (panel.innerText||'').matchAll(/[a-z0-9._%+'-]+@[a-z0-9.-]+\.[a-z]{2,}/ig))email(m[0]);
     if(addresses.size!==1)return missing(addresses.size?'Multiple addresses found. Enter the intended recipient.':'No verified order email. Enter the recipient or check Order Contact.');
+    if(!names.size && !full.size)name(cardHeading(panel,[...addresses][0]),full);
     const found=names.size?names:full;
     return {to:[...addresses][0],first:found.size===1?[...found][0]:'',note:found.size===1?'':'Check the greeting. No unique contact name was found.'};
   }
@@ -78,7 +96,7 @@
     for(let i=0;i<30;i++){
       const result=contact(doc);
       if(result.to&&result.first||/Multiple|inactive/.test(result.note))return result;
-      if(!link||result.to&&i>=7)break;
+      if(!link||result.to&&i>=12)break;
       await wait(100);
     }
     return contact(doc);

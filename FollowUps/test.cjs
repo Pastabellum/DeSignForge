@@ -49,6 +49,27 @@ const assert=require('node:assert/strict');
     await load('paid',42);await click('Draft Email');
     assert.doesNotMatch(await ui.getByLabel('Message',{exact:true}).inputValue(),/Alex/);
     await click('Cancel');
+    await load('paid',42);
+    for(const [heading,expected] of [
+      ['<h3>Robin Example</h3>','Robin'],
+      ['<div><span>Robin</span> <span>Example</span></div>','Robin'],
+      ['<div>Example, Robin</div>','Robin'],
+      ['<div hidden>Other Person</div><div>Renée O’Neill</div>','Renée'],
+      ['<h4>Contact Information</h4>',''],
+      ['<div>Example Services LLC</div>',''],
+      ['<div>Other Person</div><div>Robin Example</div>',''],
+      ['','']
+    ]){
+      await p.evaluate(heading=>{
+        document.getElementById('divLoadOrderContact').innerHTML='<h2>ORDER CONTACT</h2><section>'+heading+
+          '<table><tr><td>E-mail:</td><td><a href="mailto:recipient@example.com">recipient@example.com</a></td><td>Birthday:</td></tr><tr><td>Work:</td><td>000</td></tr></table></section>';
+      },heading);
+      await click('Draft Email');
+      await ui.locator('dialog[open]').waitFor();
+      assert.equal(await ui.getByLabel('First name (optional)').inputValue(),expected,heading);
+      assert.ok((await ui.getByLabel('Message',{exact:true}).inputValue()).startsWith('Hi '+(expected||'there')+','));
+      await click('Cancel');
+    }
     await load('other');await click('Draft Email');
     assert.deepEqual(errors,['DeSignForge: This job is assigned to another designer.']);
     assert.equal(await p.evaluate(()=>links.length),2);
