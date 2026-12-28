@@ -3,9 +3,11 @@
   const $=id=>document.getElementById(id);
   const user=$('hdnCurrentUserId')?.value;
   if(!/^[1-9]\d*$/.test(user)||$('hfQueueType')||$('dsf-draft')||$('tblQueue'))return;
-  const header=$('divLoadHeader')?.parentElement||document.querySelector('[id$="lblOrderInvoiceNumber"]')?.parentElement;
+  const header=$('dsf-product-actions')||$('divLoadHeader')?.parentElement||document.querySelector('[id$="lblOrderInvoiceNumber"]')?.parentElement;
   if(!header||(!$('tabLinkContact')&&!$('divLoadOrderContact')&&!document.querySelector('[id$="lblOrderInvoiceNumber"]')))return;
-  const displayName='';
+  const productLink=document.querySelector('a[id$="hlBackToOrder"]');
+  const assignment=()=>document.querySelector('select[id^="ddlDesigners_"]');
+  const displayName=assignment()?.value===user ? assignment().selectedOptions[0]?.text.trim().replace(/^\S+\s+\(([^)]+)\)/,'$1')||'' : '';
   const prefix = ['dsf13',location.host,user,''].join('/');
   const mailboxKey = 'dsf13/'+location.host+'/mailbox';
   const defaults = {
@@ -32,26 +34,86 @@
     const code=estimate?(data.EstimateNumber||invoice):invoice;
     const digits=String(code).trim().match(/^#?(?:E-|\d{4}-)?(\d{3,})$/i)?.[1];
     if(!digits || (!estimate && /^E-/i.test(invoice)))return null;
-    return {number:(estimate?'E-':'')+digits,estimate,contact:data.OrderContact||{},id:data.Id,owner:Number(data.DesignUserId)||0};
+    return {number:(estimate?'E-':'')+digits,estimate,contact:data.OrderContact||{},id:data.Id,owner:Number(assignment()?.value||data.DesignUserId)||0};
   }
-  function contact(o){
-    const panel=$('divLoadOrderContact')||$('divContact');
-    const addresses=new Set();
-    const addEmail=v=>{if(typeof v==='string'&&valid(v.trim()))addresses.add(v.trim().toLowerCase())};
-    for(const k of ['Email','EmailAddress','Email1','PrimaryEmail'])addEmail(o.contact[k]);
-    let first=o.contact.FirstName||'';
-    if(panel){
-      for(const a of panel.querySelectorAll('a[href^="mailto:" i]'))addEmail(a.getAttribute('href').slice(7).split('?')[0]);
-      for(const n of panel.querySelectorAll('input[type=email],input[id*="Email" i]:not([type=hidden])'))addEmail(n.value);
-      for(const m of (panel.innerText||panel.textContent||'').matchAll(/[a-z0-9._%+'-]+@[a-z0-9.-]+\.[a-z]{2,}/ig))addEmail(m[0]);
-      const field=panel.querySelector('[id$="FirstName" i],[name$="FirstName" i]');
-      first=first||field?.value||field?.textContent||'';
+  const missing=note=>({to:'',first:'',note});
+  function contact(doc){
+    const panel=doc.getElementById('divLoadOrderContact')||doc.getElementById('divContact');
+    if(!panel)return missing('Open Order Contact to verify the recipient.');
+    const visible=n=>n.getClientRects().length && doc.defaultView.getComputedStyle(n).visibility!=='hidden';
+    const inactive=doc.querySelector('#ovContactTab .contactAlert');
+    if(inactive&&visible(inactive))return missing('Order contact marked inactive. Verify the recipient.');
+    const addresses=new Set(),names=new Set(),full=new Set();
+    const email=v=>{if(v&&valid(v.trim()))addresses.add(v.trim().toLowerCase())};
+    const name=(value,set)=>{
+      const text=String(value||'').trim().replace(/\s+/g,' ');
+      if(!text || /^(first name|contact|name|none|n\/a|select|order contact)$/i.test(text))return;
+      const token=(text.includes(',')?text.split(',')[1].trim():text).split(' ')[0];
+      if(/^[\p{L}][\p{L}\p{M}'.’-]*$/u.test(token))set.add(token);
+    };
+    for(const n of panel.querySelectorAll('a,input,span,td,div,label,strong,b,select')){
+      if(!visible(n))continue;
+      const key=n.id||n.name||'';
+      const value=n.tagName==='SELECT'?n.selectedOptions[0]?.text:n.value||n.innerText;
+      if(n.matches('a[href^="mailto:" i]'))email(n.getAttribute('href').slice(7).split('?')[0]);
+      if(n.matches('input[type=email],input[id*="Email" i]'))email(n.value);
+      if(/firstname(?:text|value)?$/i.test(key))name(value,names);
+      else if(/(?:contactname|fullname|lblname)$/i.test(key))name(value,full);
+      const label=n.innerText?.trim().replace(/:$/,'').trim();
+      if(/^(first name|contact name|order contact|name)$/i.test(label)){
+        const next=n.nextElementSibling||n.closest('td')?.nextElementSibling;
+        if(next&&visible(next))name(next.value||next.innerText,/^first/i.test(label)?names:full);
+      }
     }
-    const inactive=$('ovContactTab')?.querySelector('.contactAlert')?.getClientRects().length;
-    if(inactive||addresses.size!==1)return {to:'',first:'',note:inactive?'Order contact marked inactive. Verify the recipient.':addresses.size?'Multiple addresses found. Enter the intended recipient.':'No order email loaded. Enter it here or open Order Contact and retry.'};
-    return {to:[...addresses][0],first:String(first).trim(),note:''};
+    for(const m of (panel.innerText||'').matchAll(/[a-z0-9._%+'-]+@[a-z0-9.-]+\.[a-z]{2,}/ig))email(m[0]);
+    if(addresses.size!==1)return missing(addresses.size?'Multiple addresses found. Enter the intended recipient.':'No verified order email. Enter the recipient or check Order Contact.');
+    const found=names.size?names:full;
+    return {to:[...addresses][0],first:found.size===1?[...found][0]:'',note:found.size===1?'':'Check the greeting. No unique contact name was found.'};
+  }
+  const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+  async function loadContact(doc){
+    const link=doc.getElementById('tabLinkContact');
+    const panel=doc.getElementById('divLoadOrderContact')||doc.getElementById('divContact');
+    if(link&&(!panel?.getClientRects().length||!panel.innerText.trim()||panel.querySelector('.loadingSpinnerSmall')))link.click();
+    for(let i=0;i<30;i++){
+      const result=contact(doc);
+      if(result.to&&result.first||/Multiple|inactive/.test(result.note))return result;
+      if(!link||result.to&&i>=7)break;
+      await wait(100);
+    }
+    return contact(doc);
+  }
+  async function lookup(o){
+    if(!productLink)return loadContact(document);
+    const url=new URL(productLink.href,location.href);
+    const id=url.searchParams.get('OrderId');
+    const fallback=missing('Could not verify the linked Order Contact. Open Order View or enter the recipient manually.');
+    if(url.origin!==location.origin||!/^\/DesignModule\/DesignOrderView\.aspx$/i.test(url.pathname)||!/^\d+$/.test(id))return fallback;
+    const frame=document.createElement('iframe');
+    frame.setAttribute('aria-hidden','true');frame.tabIndex=-1;
+    frame.style.cssText='position:fixed;left:-3000px;top:0;width:1100px;height:800px;pointer-events:none;border:0';
+    try{
+      frame.src=url.href;document.body.append(frame);
+      for(let i=0;i<50;i++){
+        await wait(100);
+        const doc=frame.contentDocument;
+        if(!doc||!doc.getElementById('tabLinkContact'))continue;
+        if(doc.getElementById('hdnCurrentUserId')?.value!==user)return fallback;
+        const raw=Array.from(doc.scripts,s=>s.textContent.match(/\bvar\s+orderObj\s*=\s*(\{[^\r\n]*?\})\s*;/)?.[1]).find(Boolean);
+        if(!raw)continue;
+        const data=JSON.parse(raw);
+        const estimate=doc.getElementById('hfIsOrderEstimate')?.value==='true'||/^estimate/i.test(data.OrderStatus||'');
+        const number=String(estimate?data.EstimateNumber:data.InvoiceNumber).replace(/^#/,'').replace(/^\d{4}-/,'');
+        if(String(data.Id)!==id||estimate!==o.estimate||number.toUpperCase()!==o.number)return fallback;
+        const result=await loadContact(doc);
+        return frame.contentDocument===doc && productLink.href===url.href ? result : fallback;
+      }
+    }catch{return fallback}
+    finally{frame.remove()}
+    return fallback;
   }
   const host=document.createElement('span');host.id='dsf-draft';header.append(host);
+  if(header.id==='dsf-product-actions')host.style.margin='0';
   const root=host.attachShadow({mode:'open'});
   function add(parent,tag,text=''){
     const n=document.createElement(tag);n.textContent=text;parent.append(n);return n;
@@ -60,6 +122,7 @@
     :host{display:inline-block;margin:5px 8px;font:14px/1.4 Arial;text-align:left}
     button,input,select,textarea{font:inherit;padding:7px 10px;box-sizing:border-box;border:1px solid #b3c3cc;border-radius:5px;background:white;color:#15384c}
     button{cursor:pointer;font-weight:bold}button.primary{background:#155876;color:white;border-color:#155876}button:disabled{opacity:.6}
+    :host > button{height:var(--dsf-button-height,auto)}
     dialog{width:min(470px,85vw);max-height:82vh;overflow:auto;border:0;padding:20px;border-radius:10px;color:#15384c}
     dialog::backdrop{background:#12273877}header,footer{display:flex;align-items:center;justify-content:space-between;gap:10px}
     label,details,small{display:block;margin:10px 0}input:not([type=checkbox]),select,textarea{display:block;width:100%;margin-top:3px}
@@ -98,12 +161,8 @@
     const saved=await chrome.storage.local.get([personalKey,mailboxKey]);
     const settings={...defaults,...saved[personalKey]};
     const account=saved[mailboxKey]||'';
-    if(!contact(o).to && !contact(o).note.startsWith('Multiple') && !$('divLoadOrderContact')?.textContent.trim() && $('tabLinkContact')){
-      $('tabLinkContact').click();
-      for(let i=0;i<15&&!contact(o).to;i++)await new Promise(resolve=>setTimeout(resolve,100));
-    }
+    const recipient=await lookup(o);
     ensure(o);
-    const recipient=contact(o);
     const subject=(o.estimate?'Estimate':'Order')+' #'+o.number+' – Proof';
     function format(template,first,prefs){
       const signature=[prefs.signatureName,prefs.signatureTitle].filter(Boolean).join('\n');
@@ -111,7 +170,7 @@
       return prefs.useSignature && signature && !text.endsWith(signature)?text+'\n\n'+signature:text;
     }
     const kind=o.estimate?'estimate':'approval';
-    if(settings.quickDraft && !event.shiftKey && account && recipient.to && (!settings.useSignature||settings.signatureName)){
+    if(settings.quickDraft && !event.shiftKey && account && recipient.to && recipient.first && (!settings.useSignature||settings.signatureName)){
       compose(o,account,recipient.to,subject,format(settings[kind],recipient.first,settings));return;
     }
     dialog.replaceChildren();
@@ -122,11 +181,14 @@
       const l=add(parent,'label',label+' ');
       const n=add(l,type==='area'?'textarea':'input');
       if(type==='checkbox'){n.type=type;n.checked=!!value}
-      else {if(type!=='area')n.type=type;n.value=value||''}
+      else {if(type!=='area')n.type=type;n.autocomplete='off';n.value=value||''}
       return n;
     }
     const to=field(dialog,'To',recipient.to,'email');
     const first=field(dialog,'First name (optional)',recipient.first);
+    // Keep saved browser identities out of the customer greeting.
+    first.readOnly=true;
+    first.addEventListener('focus',()=>{first.readOnly=false},{once:true});
     const mode=add(dialog,'select');mode.setAttribute('aria-label','Message type');
     add(mode,'option',o.estimate?'Estimate follow-up':'Proof follow-up').value=kind;
     if(o.estimate)add(mode,'option','Initial estimate proof').value='initial';
