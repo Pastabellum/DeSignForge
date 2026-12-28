@@ -1,10 +1,12 @@
 # DeSignForge Studio 1.0 RC3
 
+**[Chrome 1.3.0 preview for Start Job 1.2.1](FollowUps/README.md)** adds per-designer proof reminders and Gmail compose links. The Studio RC3 installer below remains separate.
+
 Created by Allen Dannhaeuser. Windows x64 and Illustrator 2026 release candidate.
 
 [Download the complete installer](https://github.com/Pastabellum/DeSignForge/releases/download/v1.0.0-rc.3/DeSignForge-1.0-RC3.zip) · [Release files](https://github.com/Pastabellum/DeSignForge/releases/tag/v1.0.0-rc.3)
 
-Extract the full ZIP, close Studio and Illustrator, then run **Install or Update.cmd**. Choose 1 for both, 2 for the panel or 3 for Studio. The Chrome extension stays at 0.1.8. Use the release ZIP for installation. GitHub's automatic source archives omit the bundled runtime and catalog.
+Extract the full ZIP, close Studio and Illustrator, then run **Install or Update.cmd**. Choose 1 for both, 2 for the panel or 3 for Studio. The bundled RC3 Chrome extension stays at 0.1.8. Use the release ZIP for installation. GitHub's automatic source archives omit the bundled runtime and catalog.
 
 ## Changes since the pilot
 
