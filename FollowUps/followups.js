@@ -7,7 +7,10 @@
   const designer = () => [...($('ddlQueueFilter_11')?.options || [])].find(o => o.value === user);
   if (typeof queue!=='string' || !/^[1-9]\d*$/.test(user) || !designer() || !$('tblQueue') || $('dsf-follow')) return;
   const prefix = ['dsf13',location.host,user,''].join('/');
+  const mailboxKey = 'dsf13/'+location.host+'/mailbox';
+  const displayName = designer().text.trim().replace(/^\S+\s+\(([^)]+)\)/,'$1');
   const defaults = {
+    signatureName:displayName, signatureTitle:'Graphic Designer', useSignature:true,
     days:5, account:'',
     initial:"Hi {FirstName},\n\nI've attached the proof for estimate #{Number}. Please let me know if everything looks correct or if you need any revisions. Once you're happy with it, I'll have sales reach out to proceed with your order.\n\nThanks,",
     estimate:"Hi {FirstName},\n\nI just wanted to follow up on the proof I sent over for estimate #{Number}. Please let me know if you are happy with the design direction, and I will have sales reach out to proceed with the order. Otherwise, just let me know if you need any revisions.\n\nThanks,",
@@ -27,17 +30,34 @@
     const table=$('tblQueue'), jobs=new Map();
     let skipped=0;
     if (!table || $('hdnCurrentUserId')?.value!==user || !designer() || types[$('hfQueueType')?.value]!==queue) return {jobs,skipped};
-    const heads=Array.from(table.tHead?.rows[0]?.cells || [], c=>c.textContent.trim());
-    const index=heads.indexOf('Designer Id');
-    for(const row of table.querySelectorAll('tbody > tr')) {
-      if(row.closest('table')!==table) continue;
-      const cells=row.cells, product=cells[heads.indexOf('Product')];
-      const owner=cells[index]?.textContent.trim();
-      const label=product?.innerText || product?.textContent || '';
-      const number=label.match(/\b(\d{4}-\d{3,})\b/)?.[1] || label.match(/^\s*#?(\d{5,})\b/)?.[1];
-      if(!number || !owner || cells.length!==heads.length || index<0) { skipped++; continue; }
-      if(owner!==user || !row.getClientRects().length || getComputedStyle(row).visibility==='hidden') continue;
-      const company=cells[heads.indexOf('Company')]?.textContent.trim() || '';
+    const heads=Array.from(table.tHead?.rows[0]?.cells || [], c=>c.textContent.trim().replace(/\s+/g,' '));
+    const index=heads.findIndex(h=>/^designer\s*id$/i.test(h));
+    let meta={};
+    if(index<0){
+      table.removeAttribute('data-dsf-scan');
+      table.dispatchEvent(new Event('dsf-read-queue',{bubbles:true}));
+      try { meta=JSON.parse(table.getAttribute('data-dsf-scan')||'{}')||{}; }
+      catch { meta={}; }
+      finally { table.removeAttribute('data-dsf-scan'); }
+    }
+    const stats={source:index>=0?'DOM':meta.grid?'DataTables':'unavailable',unknownOwner:0,unknownNumber:0,other:0,approved:0};
+    for(const [pos,row] of table.querySelectorAll('tbody > tr').entries()) {
+      if(row.closest('table')!==table || !row.getClientRects().length || getComputedStyle(row).visibility==='hidden') continue;
+      const cells=row.cells;
+      const owner=index>=0 ? cells[index]?.textContent.trim() : '';
+      const match=index>=0?(owner===user?'mine':owner?'other':'unknown'):meta.matches?.[pos];
+      if(match==='other'){stats.other++;continue;}
+      if(match!=='mine'){stats.unknownOwner++;skipped++;continue;}
+      const product=cells[heads.findIndex(h=>/^Product$/i.test(h))];
+      const label=(product?.innerText || product?.textContent || '').trim();
+      const code=label.match(/(?:^|[^a-z0-9])(E-\d{3,}|\d{4}-\d{3,})(?!\d)/i)?.[1]
+        || label.match(/(?:^|[^\d])(\d{5,})(?!\d)/)?.[1];
+      const number=code?.toUpperCase();
+      if(!number){stats.unknownNumber++;skipped++;continue;}
+      const status=cells[heads.findIndex(h=>/^Status\s*\/\s*Substatus/i.test(h))]?.innerText||'';
+      if(queue!=='WIP' && /\bproof approved\b/i.test(status)){stats.approved++;continue;}
+      const contact=cells[heads.indexOf('Company')];
+      const company=(contact?.innerText||contact?.textContent||'').trim().split(/\r?\n/)[0].trim();
       const job=jobs.get(number) || {number,company,products:new Set(),emails:new Set(),names:new Set()};
       if(company!==job.company) job.conflict=true;
       job.products.add(label.trim());
@@ -48,7 +68,7 @@
       jobs.set(number,job);
     }
     for(const [num,j] of jobs) if(j.conflict){jobs.delete(num);skipped++;}
-    return {jobs,skipped,index};
+    return {jobs,skipped,index:index>=0?index:meta.index??-1,stats};
   }
   const host=document.createElement('div');
   host.id='dsf-follow';
@@ -97,15 +117,21 @@
   }
   function preferences(){
     open('Follow-up settings');
-    const email=field('Work Gmail',settings.account,'email');
+    const email=field('Store Gmail',settings.account || settings.legacyAccount,'email');
+    add(modal,'small','Shared across CoreBridge users for this store in this Chrome profile. Confirm the address before saving.');
+    const name=field('Signature name',settings.signatureName);
+    const title=field('Job title',settings.signatureTitle);
+    const sign=field('Include my signature',null,'checkbox');
+    sign.checked=settings.useSignature;
     const days=field('Business days between reminders',settings.days,'number');
-    add(modal,'small','Use {FirstName} and {Number}. Leave signatures to Gmail. Settings stay in this Chrome profile for your CoreBridge login.');
+    add(modal,'small','Use {FirstName} and {Number}. Signature, timing and templates are personal to your CoreBridge login. Turn off the signature if Gmail already adds yours.');
     const fields=['initial','estimate','approval'].map((k,i)=>[k,field(['Estimate proof','Estimate reminder','WIP reminder'][i],settings[k],'area')]);
     button(modal,'Save',async()=>{
       if($('hdnCurrentUserId')?.value!==user || !valid(email.value.trim()) || !/^[1-9]\d?$/.test(days.value) || fields.some(([,e])=>!e.value.trim()))throw Error('Check work email, templates and interval (1–99).');
-      const next={account:email.value.trim(),days:Number(days.value)};
+      if(sign.checked && !name.value.trim())throw Error('Enter your signature name.');
+      const next={signatureName:name.value.trim(),signatureTitle:title.value.trim(),useSignature:sign.checked,days:Number(days.value)};
       for(const [k,e] of fields)next[k]=e.value.trim();
-      await chrome.storage.local.set({[prefix+'settings']:next});modal.close();render();
+      await chrome.storage.local.set({[mailboxKey]:email.value.trim(),[prefix+'settings']:next});modal.close();render();
     },true);
   }
   function detail(j,r){
@@ -131,7 +157,11 @@
         if(r.last && !r.stage) draftType.value='estimate';
       }else add(draftType,'option','WIP follow-up').value='approval';
       const body=field('Message','','area');
-      function fill(){body.value=settings[draftType.value].replaceAll('{Number}',j.number).replaceAll('{FirstName}',()=>first.value.trim()||'{FirstName}');}
+      function fill(){
+        const text=settings[draftType.value].replaceAll('{Number}',j.number).replaceAll('{FirstName}',()=>first.value.trim()||'{FirstName}').trimEnd();
+        const signature=[settings.signatureName,settings.signatureTitle].filter(Boolean).join('\n');
+        body.value=settings.useSignature && signature && !text.endsWith(signature) ? text+'\n\n'+signature : text;
+      }
       draftType.onchange=fill;fill();
       let greeting=first.value.trim();
       first.oninput=()=>{
@@ -145,7 +175,7 @@
       const actions=add(modal,'nav');
       function gmail(params,hash=''){
         check(j);
-        if(!valid(settings.account))throw Error('Set your work Gmail in Settings first.');
+        if(!valid(settings.account))throw Error('Confirm Store Gmail in Settings first.');
         const url=new URL('https://mail.google.com/mail/');
         url.search=new URLSearchParams({authuser:settings.account,...params});
         url.hash=hash;
@@ -161,10 +191,17 @@
         gmail({view:'cm',fs:'1',to:to.value.trim(),su:(queue==='Estimate'?'Estimate':'Order')+' #'+j.number+' – Proof',body:message()});
       },true);
       button(actions,'Copy message',()=>navigator.clipboard.writeText(message()));
-      button(actions,'Find email',()=>gmail({},'search/'+encodeURIComponent(j.number)));
+      function searchPath(){
+        const address=to.value.trim();
+        if(address && (!valid(address) || !/^[\w.+%-]+@[\w.-]+$/.test(address)))throw Error('Check the customer email or clear it to search by number alone.');
+        const query='"'+j.number+'"'+(address?' {from:'+address+' to:'+address+' cc:'+address+'}':'');
+        return 'search/'+encodeURIComponent(query);
+      }
+      button(actions,'Find email',()=>gmail({},searchPath()));
       button(actions,'Copy + find',async()=>{
+        const path=searchPath();
         const copy=navigator.clipboard.writeText(message());
-        gmail({},'search/'+encodeURIComponent(j.number));await copy;
+        gmail({},path);await copy;
       });
     }
     const date=field('Sent on',day(),'date');date.max=day();date.min='2000-01-01';
@@ -182,10 +219,11 @@
   }
   async function render(){
     const seq=++generation;
-    const {jobs,skipped,index}=scan();
-    const data=await chrome.storage.local.get([prefix+'settings',...[...jobs.keys()].map(key)]);
+    const {jobs,skipped,index,stats}=scan();
+    const data=await chrome.storage.local.get([mailboxKey,prefix+'settings',...[...jobs.keys()].map(key)]);
     if(seq!==generation)return;
-    settings={...defaults,...data[prefix+'settings']};
+    const personal=data[prefix+'settings'] || {};
+    settings={...defaults,...personal,account:data[mailboxKey]||'',legacyAccount:personal.account||''};
     list.replaceChildren();
     let due=0;
     for(const j of jobs.values()){
@@ -198,16 +236,16 @@
       add(line,state==='Follow-up due'?'strong':'span',state+(r.last?'  ·  '+age+' business days  ·  '+(r.count||0)+' reminders':''));
       button(line,queue==='WIP'?'Track':state==='Follow-up due'?'Follow up':'Review',()=>detail(j,r),state==='Follow-up due');
     }
-    info.textContent=jobs.size+' visible assigned jobs · '+due+' due · '+skipped+' unreadable rows · '+(settings.account?'Check Gmail for replies before sending.':'Set your work Gmail in Settings.')+(index===-1?' Designer column unavailable.':'');
+    info.textContent=jobs.size+' visible assigned jobs · '+due+' due · '+skipped+' unreadable rows · '+(stats?.approved?stats.approved+' approved products excluded · ':'')+(settings.account?'Check Gmail for replies before sending.':'Confirm Store Gmail in Settings.')+(index===-1?' Designer column unavailable.':'');
   }
   if(queue==='WIP')filter.querySelectorAll('option')[1].remove();
   filter.onchange=render;
   button(bar,'Refresh',render);
   button(bar,'Settings',preferences);
   button(bar,'Diagnostics',()=>{
-    const {jobs,skipped,index}=scan();
+    const {jobs,skipped,index,stats}=scan();
     open('Queue diagnostics');
-    const report=JSON.stringify({version:'1.3.0',queue,designerColumn:index,rows:$('tblQueue')?.tBodies[0]?.rows.length,matched:jobs.size,skipped},null,2);
+    const report=JSON.stringify({version:'1.3.1',queue,designerColumn:index,rows:$('tblQueue')?.tBodies[0]?.rows.length,matched:jobs.size,skipped,...stats},null,2);
     add(modal,'pre',report);button(modal,'Copy counts',()=>navigator.clipboard.writeText(report));
   });
   const toggle=button(bar,'Collapse',()=>{list.hidden=!list.hidden;toggle.textContent=list.hidden?'Show jobs':'Collapse';});
@@ -216,6 +254,7 @@
   let timer;
   function refresh(){clearTimeout(timer);timer=setTimeout(render,180);}
   new MutationObserver(refresh).observe($('divQueueTable')||$('tblQueue'),{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class','style','hidden']});
-  chrome.storage.onChanged.addListener((changes,area)=>{if(area==='local' && Object.keys(changes).some(k=>k.startsWith(prefix)))refresh();});
+  chrome.storage.onChanged.addListener((changes,area)=>{if(area==='local' && Object.keys(changes).some(k=>k===mailboxKey || k.startsWith(prefix)))refresh();});
+  document.addEventListener('dsf-reader-ready',refresh);
   render();
 })();

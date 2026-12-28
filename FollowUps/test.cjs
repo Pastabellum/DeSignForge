@@ -10,7 +10,8 @@ const fs=require('node:fs');
  await p.route('**/*',r=>r.fulfill({contentType:'text/html',body:'<body></body>'}));
  await p.goto('https://sample.corebridge.net/');
  await p.evaluate(()=>{
-   window.store={};window.links=[];
+   window.store={'dsf13/sample.corebridge.net/41/settings':{account:'previous@example.com',days:7}};window.links=[];
+   Object.defineProperty(navigator,'clipboard',{value:{writeText:async t=>{window.copied=t}}});
    window.open=u=>links.push(u);
    window.chrome ||= {}; chrome.storage={local:{get:async k=>Object.fromEntries([k].flat().filter(x=>x in store).map(x=>[x,store[x]])),set:async v=>Object.assign(store,v)},onChanged:{addListener(){}}};
  });
@@ -23,7 +24,7 @@ const fs=require('node:fs');
      const doc=new DOMParser().parseFromString(html,'text/html');
      document.body.replaceChildren(...['hfQueueType','hdnCurrentUserId','ddlQueueFilter_11','divQueueTable'].map(id=>doc.getElementById(id)));
      document.querySelector('#hdnCurrentUserId').value=user;
-     document.querySelector('#ddlQueueFilter_11').replaceChildren(new Option('Designer',user));
+     document.querySelector('#ddlQueueFilter_11').replaceChildren(new Option(user===41?'A (Alex) Example':'Jamie Sample',user));
    },{html,user});
    await p.addScriptTag({path:__dirname+'/followups.js'});
    await p.evaluate(()=>{
@@ -36,23 +37,52 @@ const fs=require('node:fs');
    await ui.locator('article').waitFor();
    assert.equal(await ui.locator('article').count(),1);
    assert.match(await ui.locator('article').innerText(),user===41?/12345.*\(2\)/:/12346/);
-   if(user===42){assert.match(await ui.locator('small').innerText(),/Set your work Gmail/);continue}
+   if(user===42){
+     await click('Settings');
+     assert.equal(await ui.locator('input[type=email]').inputValue(),'store@example.com');
+     assert.equal(await ui.getByLabel('Signature name').inputValue(),'Jamie Sample');
+     assert.equal(await ui.locator('input[type=number]').inputValue(),'5');
+     await click('Close');await click('Review');
+     await ui.locator('input[type=text]').fill('Lou');
+     await ui.locator('input[type=email]').fill('other@example.com');
+     await click('Draft in Gmail');
+     const second=new URL(await p.evaluate(()=>links.at(-1)));
+     assert.equal(second.searchParams.get('authuser'),'store@example.com');
+     assert.match(second.searchParams.get('body'),/Jamie Sample\nGraphic Designer$/);
+     assert.doesNotMatch(second.searchParams.get('body'),/Alex|Lead Designer/);
+     await click('Close');await click('Settings');
+     await ui.locator('input[type=checkbox]').uncheck();await click('Save');await click('Review');
+     assert.doesNotMatch(await ui.locator('textarea').inputValue(),/Jamie Sample/);
+     continue;
+   }
    if(type.includes('estimate')){
-     await click('Settings');await ui.locator('input[type=email]').fill('designer@example.com');await click('Save');
+     await click('Settings');
+     assert.equal(await ui.locator('input[type=email]').inputValue(),'previous@example.com');
+     assert.equal(await ui.getByLabel('Signature name').inputValue(),'Alex Example');
+     assert.equal(await ui.locator('input[type=number]').inputValue(),'7');
+     await ui.locator('input[type=email]').fill('store@example.com');
+     await ui.getByLabel('Job title').fill('Lead Designer');await click('Save');
      await click('Review');await ui.locator('input[type=text]').fill('Sam');await ui.locator('input[type=email]').fill('test@example.com');
      await click('Draft in Gmail');
      const u=new URL(await p.evaluate(()=>links[0]));
      assert.equal(u.hostname,'mail.google.com');assert.match(u.searchParams.get('body'),/Hi Sam/);
-     assert.equal(u.searchParams.get('authuser'),'designer@example.com');
-     assert.equal(await p.evaluate(()=>Object.keys(store).length),1);
+     assert.equal(u.searchParams.get('authuser'),'store@example.com');
+     assert.match(u.searchParams.get('body'),/Alex Example\nLead Designer$/);
+     assert.equal(await p.evaluate(()=>Object.keys(store).length),2);
+     await click('Copy + find');
+     assert.equal(await p.evaluate(()=>copied),u.searchParams.get('body'));
+     const query=async()=>decodeURIComponent(new URL(await p.evaluate(()=>links.at(-1))).hash);
+     assert.equal(await query(),'#search/"2026-12345" {from:test@example.com to:test@example.com cc:test@example.com}');
+     await ui.locator('input[type=email]').fill('');await click('Find email');
+     assert.equal(await query(),'#search/"2026-12345"');
    }else if(type==='design_wip') await click('Track');
    else {
-     await click('Follow up');assert.match(await ui.locator('textarea').inputValue(),/production/);
+     await click('Follow up');assert.match(await ui.locator('textarea').inputValue(),/production[\s\S]*Alex Example\nLead Designer$/);
      await click('Log follow-up sent');await ui.getByText(/Waiting.*1 reminders/).waitFor();continue;
    }
    await ui.locator('input[type=date]').fill('2020-01-01');await click('Log proof sent');
    if(type.includes('estimate'))await ui.getByText(/Follow-up due.*business/).waitFor();
  }
- assert.deepEqual(errors,[]);console.log('PASS: dynamic queues, ownership, grouping, settings, Gmail draft, manual send and WIP transfer');
+ assert.deepEqual(errors,[]);console.log('PASS: shared mailbox, signatures, search filters, dynamic queues, ownership, grouping, settings, Gmail draft, manual send and WIP transfer');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
