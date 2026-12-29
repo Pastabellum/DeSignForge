@@ -20,6 +20,8 @@ After updating, open or switch to a CoreBridge tab. Chrome 1.4.5 or later checks
 
 ## One-time setup for new PCs and RC4 or earlier
 
+If setup keeps asking you to extract the ZIP, download [Install-DeSignForge-RC6.cmd](tools/Install-DeSignForge-RC6.cmd) using **Download raw file**. Finish transfers and close Studio and Illustrator. Double-click the launcher and choose **4**, then continue at step 3. The launcher checks its folder and Downloads for the complete RC6 ZIP, downloads it from GitHub if needed, verifies its checksum and extracts a fresh temporary copy.
+
 1. Sign in as the designer on Windows. Extract the complete ZIP into a fresh local folder. Finish Start Job transfers and close Studio and Illustrator.
 2. Run **Install or Update.cmd** and enter **4**. Setup uses the .NET Framework 4.8 compiler and backs up previous managed installations, including RC2 through RC4. Options 1–3 support partial installs.
 3. Open `chrome://extensions`. Reload DeSignForge if it already uses the installed folder. For a new install, disable legacy ProofPress, enable Developer mode, choose **Load unpacked** and select `%LOCALAPPDATA%\DeSignForge\StartJob12\Chrome`. Verify 1.4.6 and refresh CoreBridge tabs. [Chrome and Start Job instructions](FollowUps/README.md)

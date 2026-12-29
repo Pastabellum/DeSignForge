@@ -1,5 +1,9 @@
 # Handoff
 
+## RC6 setup recovery
+
+The standalone launcher targets the unchanged d10661d release. The original extraction prompt means the bundled Python executable is missing beside setup. PowerShell 7 on Linux verified and extracted the official archive, located Python and Setup.py and rejected a simulated corrupt download. Node units, dimensions and library tests passed. Next, run the CMD on Windows with option 4 and confirm the installed versions and Illustrator behavior.
+
 ## Release
 
 Studio 1.0 RC6 targets public tag v1.0.0-rc.6 on the 129b4cb RC5 baseline. The complete workstation includes Illustrator panel 0.9.13, ProofPress 0.3.2, Chrome 1.4.6 and Start Job. The checksum in SHA256SUMS.txt identifies the tested ZIP. Publish the full ZIP and its checksum together and verify both the tag and main.
