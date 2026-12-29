@@ -3,7 +3,7 @@ from pathlib import Path
 import hashlib, os, shutil, subprocess, sys, tempfile, datetime
 
 HERE = Path(__file__).resolve().parent
-DIGEST = '1f6529b4be39db2be9347025e4fa89454f07bfe2ef753766b58ecae6eb59714d'
+DIGEST = 'a7cd235961e37947a0f26a3571d026343371c272609ed6c9ea78fc91a529b4c1'
 EXE = 'DeSignForge.exe'
 ICO = 'DeSignForge.ico'
 TITLE = 'DeSignForge Studio'
