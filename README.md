@@ -1,6 +1,6 @@
 # DeSignForge Studio 1.0 RC3
 
-**[Chrome 1.4.2 for Start Job](FollowUps/README.md)** reads unlabeled names above the Order Contact email table. The Studio RC3 installer below remains separate.
+**[Chrome 1.4.3 for Start Job](FollowUps/README.md)** supports Design Needed on estimates alongside In Design on paid orders. The Studio RC3 installer below remains separate.
 
 Created by Allen Dannhaeuser. Windows x64 and Illustrator 2026 release candidate.
 

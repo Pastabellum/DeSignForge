@@ -1,6 +1,10 @@
-# DeSignForge Chrome 1.4.2 · Order email
+# DeSignForge Chrome 1.4.3 · Order email
 
-For a workstation already running Start Job 1.2.1 or Chrome 1.3.x or 1.4.0, extract the repository and run Update Chrome.cmd with button.js and followups.js beside it. This backs up the installed Chrome folder and removes the queue reader from the manifest. For the full plugin ZIP, use Install.cmd. Reload DeSignForge at chrome://extensions and refresh all CoreBridge tabs. The Studio installer is unchanged.
+For a workstation already running Start Job 1.2.1 or Chrome 1.3.x through 1.4.2, extract the repository and run Update Chrome.cmd with button.js, followups.js and job.js beside it. This backs up the installed Chrome folder and removes the queue reader from the manifest. For the full plugin ZIP, use Install.cmd. Reload DeSignForge at chrome://extensions and refresh all CoreBridge tabs. The Studio installer is unchanged.
+
+## Start Job
+
+Open Products and wait for the rows. Setup lists only Estimate Design Needed or WIP In Design products. Check the product numbers and enter missing dimensions in inches. Estimates and converted orders use the same numeric folder under the customer. Start Job imports order files separately from the artboard selection. Existing AI files reopen unchanged. Add any new artboards manually in an existing document.
 
 ## Draft Email
 
@@ -12,4 +16,4 @@ No inbox access or automatic sending. Queue UI and scanning are removed. Previou
 
 ## Development
 
-Run python FollowUps/build.py PATH_TO_EXTRACTED_PREVIEW on a working copy of Start Job 1.2.1 or the 1.3.x release. Run node FollowUps/test.cjs and node FollowUps/product-test.cjs with Playwright and Chromium installed. CHROME can override the browser executable. Keep customer pages out of Git.
+Run python FollowUps/build.py PATH_TO_EXTRACTED_PREVIEW on a working copy of Start Job 1.2.1 or a 1.3.x or 1.4.x release. Run node FollowUps/test.cjs, node FollowUps/product-test.cjs and node FollowUps/job-test.cjs with Playwright and Chromium installed. CHROME can override the browser executable. Keep customer pages out of Git.
