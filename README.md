@@ -1,24 +1,28 @@
-# DeSignForge Studio 1.0 RC3
+# DeSignForge Studio 1.0 RC4
 
-**[Studio Windows icon update](StudioIcon/README.md)** · Close Studio, download the repository ZIP, extract it and run StudioIcon/Install-Icon.cmd against the installed app. [Standalone Windows icon](StudioIcon/DeSignForge.ico)
+[Download DeSignForge-1.0-RC4.zip](https://github.com/Pastabellum/DeSignForge/releases/download/v1.0.0-rc.4/DeSignForge-1.0-RC4.zip) · [Release notes and checksum](https://github.com/Pastabellum/DeSignForge/releases/tag/v1.0.0-rc.4)
 
-**[Chrome 1.4.3 for Start Job](FollowUps/README.md)** supports Design Needed on estimates alongside In Design on paid orders. The Studio RC3 installer below remains separate.
+One Windows x64 installer for Studio 1.0 RC4, Illustrator 2026 panel 0.9.11, ProofPress 0.3.2 and Chrome 1.4.4. Created by Allen Dannhaeuser. The complete ZIP includes the runtime and catalog. GitHub’s automatic source archives omit them.
 
-Created by Allen Dannhaeuser. Windows x64 and Illustrator 2026 release candidate.
+## Install or upgrade a design workstation
 
-[Download the complete installer](https://github.com/Pastabellum/DeSignForge/releases/download/v1.0.0-rc.3/DeSignForge-1.0-RC3.zip) · [Release files](https://github.com/Pastabellum/DeSignForge/releases/tag/v1.0.0-rc.3)
+1. Sign in as the designer on Windows. Extract the complete ZIP into a fresh local folder. Finish Start Job transfers and close Studio and Illustrator.
+2. Run **Install or Update.cmd** and enter **4**. Setup uses the .NET Framework 4.8 compiler and backs up previous managed installations, including RC2 and RC3. Options 1–3 support partial installs.
+3. Open `chrome://extensions`. Reload DeSignForge if it already uses the installed folder. For a new install, disable legacy ProofPress, enable Developer mode, choose **Load unpacked** and select `%LOCALAPPDATA%\DeSignForge\StartJob12\Chrome`. Verify 1.4.4 and refresh CoreBridge tabs. [Chrome and Start Job instructions](FollowUps/README.md)
+4. Launch **DeSignForge Studio** from Start. In Illustrator choose **Window → Extensions → DeSignForge**. Check the panel and ProofPress versions. Confirm the designer and store mailbox for each login. Start Job needs the shop Google Drive mounted at G:.
+5. If an old version appears, run **Check Versions.cmd** in the extracted installer. It checks installed versions, both proof scripts, backgrounds and the Chrome reader, and flags duplicate panel folders. Open `%LOCALAPPDATA%\DeSignForge\Studio\DeSignForge.exe` directly and re-pin that copy if needed. Portable installs stay in place.
 
-Extract the full ZIP, close Studio and Illustrator, then run **Install or Update.cmd**. Choose 1 for both, 2 for the panel or 3 for Studio. The bundled RC3 Chrome extension stays at 0.1.8. Use the release ZIP for installation. GitHub's automatic source archives omit the bundled runtime and catalog.
+## Proofs and banners
 
-## Changes since the pilot
+- **Create proof** offers Quick Proof for internal review and Customer Proof for the redesigned portrait and landscape forms. Scale and square footage remain in the design dialog. Notes have their own cell, separate from color targets.
+- **Copy Proof Data** uses the banner stock and selected finishing modifiers. A selected grommet option defaults to 24 inches unless the order specifies another spacing. Double-sided banners omit hems. Vinyl specifications omit ARLON branding.
+- **Banner setup → Create banner in Illustrator** sends the current setup directly. For selected artwork, first select a grouped logo in Illustrator. With a linked file or no logo, Studio can launch Illustrator. Confirm once to create a new CMYK document.
+- **Save setup for Illustrator panel** stores a plan without creating artwork. Use **Create banner from saved setup** in the panel. Each confirmation creates a new document.
+- Mark size defaults to 0.75 inches. An existing exact 0.125 default migrates once. Choose 0.125 again and save if intentional. Studio remembers the last linked logo per Windows user when picked and flags unavailable paths.
+- For banner proofs use Active artboard with the original finished-edge guide intact. Set source scale to 10 for artwork produced at 1:10.
 
-- Studio includes symbol packs, texture management, artwork placement, and an installer with backups.
-- ProofPress 0.3.0 and panel 0.9.10 share the same proof script. Large Canvas correction applies to measured artwork. Keep source scale at 1 for full-size designs. Imported finished sizes remain unchanged.
-- Proof rulers follow the source document. The script checks and restores General units on exit. Reset any previously changed preference once before testing.
-- Check a 300 × 100 inch rectangle for 208.333 square feet per face. Verify General units after generating and cancelling a proof. Live Illustrator and Windows checks remain necessary.
+## First workstation check
 
-## Source and verification
+Before rollout, test a hem-only and a custom-grommet banner, a double-sided job and both proof orientations. Confirm the 0.75-inch marks and linked logo after reopening Studio. Check that 300 × 100 inches reads 208.333 sq ft per face in the dialog. Generate a proof, cancel another and check General units. Inspect the PDF, fonts, colors and cut dimensions. Automated checks cover simulated Illustrator calls. Final Windows and live Illustrator checks are still required.
 
-The root tracks editable files. layout.json maps package paths to these files. Copy the full release ZIP beside Assemble.ps1 and run that script in Windows PowerShell to reconstruct and verify the unmodified release. Preserve original bytes when checking out files. SHA256SUMS.txt covers the four release ZIPs. Package.json covers the extracted contents.
-
-Run node units.js, node dimensions.js and node library-test.js from the root for simulated checks. For changes, rebuild the panel and manual copy, update the installer checksum and regenerate the package manifest before distribution. Keep signing keys, personal libraries and customer orders out of Git.
+See [source and release instructions](ARCHITECTURE.md) and [test status](STATE.md).

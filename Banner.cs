@@ -20,12 +20,12 @@ partial class Library{
  if(v.Any(a=>a<=0||a>2100||double.IsNaN(a)))throw new Exception("Enter positive inches up to 2100.");
  double footprint=D+(ink==2?.04:0);
  if(mode!=3 && (I+footprint/2>=B || D<0.025))throw new Exception("Fit the mark and its outline inside the hem. Check offset and size.");
- if(2*I>=Math.Min(W,H)||footprint>=2*I||footprint>=S||footprint>=Math.Min(W,H)-2*I)throw new Exception("Check the inset, spacing and mark size.");
+ if(mode!=3&&(2*I>=Math.Min(W,H)||footprint>=2*I||footprint>=S||footprint>=Math.Min(W,H)-2*I))throw new Exception("Check the inset, spacing and mark size.");
  if(T>B)throw new Exception("Logo height must fit inside the bleed.");
  if((W+H)/Math.Min(S,L)>1000)throw new Exception("Choose wider spacing.");
  scale=Math.Max(W,H)+2*B<=216?1:10;
  if((Math.Max(W,H)+2*B)/scale>216)throw new Exception("Outer size exceeds 2160 inches.");
- var x=Steps(W);var y=Steps(H);
+ var x=mode==3?null:Steps(W);var y=mode==0?Steps(H):null;
  if(mode!=3){
  foreach(var a in x)if(mode!=2||a==x.First()||a==x.Last()){holes.Add(new Point(a,-I));holes.Add(new Point(a,H+I));}
  if(mode==0)foreach(var a in y.Skip(1).Take(y.Count-2)){holes.Add(new Point(-I,a));holes.Add(new Point(W+I,a));}}
@@ -68,6 +68,15 @@ partial class Library{
  }
  void Banner(){OpenPlan(null);}
  void CheckBanner(string prefix){OpenPlan(prefix);}
+ // Preserve the RC3 field positions. The trailing version distinguishes a newly
+ // chosen 0.125-inch mark from the old default during the one-time migration.
+ const string BannerSettingsVersion="2";
+ static string[] BannerSettings(string[] saved){
+ var values=new[]{"96","36","1","24","0.5","0.75","12","0.65","0","0","0","0","","0","0","0",BannerSettingsVersion};
+ Array.Copy(saved,values,Math.Min(saved.Length,values.Length));
+ if(saved.Length<values.Length&&values[5]=="0.125")values[5]="0.75";
+ return values;
+ }
  void OpenPlan(string test){
  var win=new Window{Title="DeSignForge   /   Banner setup",Owner=w,Width=886,Height=708,Background=Paint("#F1F5F7"),FontSize=14,WindowStartupLocation=WindowStartupLocation.CenterOwner,ResizeMode=ResizeMode.NoResize};
  var outer=new ScrollViewer{Background=Paint("#F1F5F7"),VerticalScrollBarVisibility=ScrollBarVisibility.Auto};win.Content=outer;
@@ -76,15 +85,14 @@ partial class Library{
  var right=new StackPanel{Width=510,Margin=new Thickness(26,0,0,0)};box.Children.Add(right);
  Action<StackPanel,string> title=(bar,str)=>bar.Children.Add(new TextBlock{Text=str,FontSize=18,FontWeight=FontWeights.SemiBold,Margin=new Thickness(0,5,0,9)});
  title(fields,"Finished size  /  inches");
- var defaults=new[]{"96","36","1","24","0.5","0.125","12","0.65"};
- var old=test==null?read("banner-settings"):new string[0];
+ var old=BannerSettings(test==null?read("banner-settings"):new string[0]);
  var inputs=new List<TextBox>();var labels=new[]{"Width","Height","Bleed per edge","Spacing","Hem offset","Mark size","Target pitch","Max height"};
  for(int j=0;j<8;j+=2){
  if(j==2)title(fields,"Bleed & grommets");if(j==6)title(fields,"Logo repeat");
  var row=new StackPanel{Orientation=Orientation.Horizontal};fields.Children.Add(row);
  for(int k=j;k<j+2;k++){var cell=new StackPanel{Width=130,Margin=new Thickness(0,0,8,8)};row.Children.Add(cell);
- cell.Children.Add(new TextBlock{Text=labels[k],FontSize=12});var tb=new TextBox{Padding=new Thickness(6),Text=old.Length>k?old[k]:defaults[k]};inputs.Add(tb);cell.Children.Add(tb);}}
- Func<string[],int,ComboBox> combo=(arr,k)=>{int n=0;if(old.Length>k)int.TryParse(old[k],out n);var cb=new ComboBox{ItemsSource=arr,SelectedIndex=Math.Max(0,Math.Min(arr.Length-1,n)),Padding=new Thickness(6),Margin=new Thickness(0,0,8,6)};fields.Children.Add(cb);return cb;};
+ cell.Children.Add(new TextBlock{Text=labels[k],FontSize=12});var tb=new TextBox{Padding=new Thickness(6),Text=old[k]};inputs.Add(tb);cell.Children.Add(tb);}}
+ Func<string[],int,ComboBox> combo=(arr,k)=>{int n;int.TryParse(old[k],out n);var cb=new ComboBox{ItemsSource=arr,SelectedIndex=Math.Max(0,Math.Min(arr.Length-1,n)),Padding=new Thickness(6),Margin=new Thickness(0,0,8,6)};fields.Children.Add(cb);return cb;};
  var marks=combo(new[]{"Marks • all edges","Marks • top and bottom","Marks • corners only","No marks"},8);
  var style=combo(new[]{"Crop cross • open center","Solid dot"},13);
  var markColor=combo(new[]{"Grommet marks • black","Grommet marks • white","Grommet marks • black with white outline"},15);
@@ -92,27 +100,87 @@ partial class Library{
  var sides=combo(new[]{"Logos • all edges","Logos • top and bottom"},10);
  var source=combo(new[]{"Selected Illustrator logo","Linked logo file","No logos"},11);
  var tint=combo(new[]{"Original logo","Solid white","Solid black","White rounded backing"},14);
- string path=old.Length>12?old[12]:"";var browse=new Button{Content="Choose logo file…",Height=31,Margin=new Thickness(0,0,8,0)};fields.Children.Add(browse);
+ string path=old[12];var browse=new Button{Content="Choose logo file…",Height=31,Margin=new Thickness(0,0,8,0)};fields.Children.Add(browse);
  title(right,"Banner preview");var canvas=new Canvas{Width=510,Height=280,Background=Paint("#DFE8EE")};right.Children.Add(canvas);
  right.Children.Add(new TextBlock{Text="Green bars show logo positions. Marks are enlarged. Hem offset is measured outward from the finished edge.",TextWrapping=TextWrapping.Wrap,FontSize=12,Margin=new Thickness(0,6,0,8)});
  var summary=new TextBlock{FontWeight=FontWeights.SemiBold,Height=72,TextWrapping=TextWrapping.Wrap};right.Children.Add(summary);
- var go=new Button{Content="Send setup to Illustrator",Height=42,Background=Paint("#007561"),Foreground=Brushes.White,FontWeight=FontWeights.Bold};right.Children.Add(go);
+ var go=new Button{Content="Create banner in Illustrator",Height=42,Background=Paint("#007561"),Foreground=Brushes.White,FontWeight=FontWeights.Bold};right.Children.Add(go);
+ var saveOnly=new Button{Content="Save setup for Illustrator panel",Margin=new Thickness(0,6,0,0)};right.Children.Add(saveOnly);
  var note=new TextBlock{Margin=new Thickness(0,10,0,0),TextWrapping=TextWrapping.Wrap};right.Children.Add(note);
  Plan current=null;
  Action update=()=>{try{
- browse.IsEnabled=source.SelectedIndex==1;browse.Content=path==""?"Choose logo file…":System.IO.Path.GetFileName(path);browse.ToolTip=path;
+ browse.IsEnabled=source.SelectedIndex==1;
+ browse.Content=path==""?"Choose logo file…":System.IO.Path.GetFileName(path);browse.ToolTip=path;
  string logo=source.SelectedIndex==0?"Selection":source.SelectedIndex==2?"None":path;
  var v=inputs.Select(t=>double.Parse(t.Text.Trim().Replace(',','.'),NumberStyles.AllowDecimalPoint,CultureInfo.InvariantCulture)).ToArray();
  tint.IsEnabled=source.SelectedIndex!=2;if(source.SelectedIndex==1&&(tint.SelectedIndex==1||tint.SelectedIndex==2))throw new Exception("Select Illustrator vector artwork for solid colors. Linked files support Original or White rounded backing.");current=new Plan(v,marks.SelectedIndex,sides.SelectedIndex,spacing.SelectedIndex==1,logo,style.SelectedIndex==0,tint.IsEnabled?tint.SelectedIndex:0,markColor.SelectedIndex);ShowPlan(canvas,current);summary.Text=current.label;
- go.IsEnabled=source.SelectedIndex!=1||File.Exists(path);
- note.Text=!go.IsEnabled?"Choose an available logo file.":(current.scale==10?"Scaled 1:10. Output at 1000%. ":"")+"White is paper white (CMYK 0), not white ink. Check contrast and do not add a second bleed.";
- }catch(Exception ex){canvas.Children.Clear();summary.Text=ex is FormatException?"Enter decimal inches.":ex.Message;go.IsEnabled=false;}};
+ saveOnly.IsEnabled=go.IsEnabled=source.SelectedIndex!=1||File.Exists(path);
+ note.Text=!go.IsEnabled?(path==""?"Choose a logo file.":"Linked logo unavailable. Reconnect the drive or choose a replacement."):(current.scale==10?"Scaled 1:10. Output at 1000%. ":"")+"White is paper white (CMYK 0), not white ink. Check contrast and do not add a second bleed.";
+ }catch(Exception ex){canvas.Children.Clear();summary.Text=ex is FormatException?"Enter decimal inches.":ex.Message;saveOnly.IsEnabled=go.IsEnabled=false;}};
  foreach(var t in inputs)t.TextChanged+=(s,e)=>update();foreach(var cb in new[]{marks,spacing,sides,source,style,tint,markColor})cb.SelectionChanged+=(s,e)=>update();
- browse.Click+=(s,e)=>{var dlg=new OpenFileDialog{Filter="Logo files|*.ai;*.pdf;*.eps;*.png;*.jpg;*.jpeg;*.tif;*.psd"};if(dlg.ShowDialog()==true){path=dlg.FileName;update();}};
- go.Click+=(s,e)=>Safe(()=>{save("banner-settings",inputs.Select(t=>t.Text).Concat(new[]{marks.SelectedIndex.ToString(),spacing.SelectedIndex.ToString(),sides.SelectedIndex.ToString(),source.SelectedIndex.ToString(),path,style.SelectedIndex.ToString(),tint.SelectedIndex.ToString(),markColor.SelectedIndex.ToString()}));save("banner-plan",current.rows);note.Text=(source.SelectedIndex==0?"Select one grouped logo in Illustrator. ":"")+"Run Create Banner.jsx in Illustrator via File → Scripts → Other Script or click Create banner in the DeSignForge palette.";});
+ // A link choice is independent of Send. Do not save unfinished dimensions or
+ // change the plan Illustrator reads until the user actually sends a setup.
+ Action persist=()=>{if(test==null)save("banner-settings",old);else File.WriteAllLines(test+".settings",old);};
+ Action<string> link=file=>{
+ path=file;old[11]="1";old[12]=path;
+ old[14]=tint.SelectedIndex.ToString();update();persist();
+ };
+ browse.Click+=(s,e)=>Safe(()=>{
+ var dlg=new OpenFileDialog{Filter="Logo files|*.ai;*.pdf;*.eps;*.png;*.jpg;*.jpeg;*.tif;*.psd",CheckFileExists=true};
+ if(File.Exists(path)){dlg.InitialDirectory=System.IO.Path.GetDirectoryName(path);dlg.FileName=System.IO.Path.GetFileName(path);}
+ if(dlg.ShowDialog(win)==true)link(dlg.FileName);
+ });
+ win.Activated+=(s,e)=>{if(!sending&&source.SelectedIndex==1&&File.Exists(path)!=go.IsEnabled)update();};
+ Func<bool> savePlan=()=>{
+ if(sending){note.Text="Wait for the current Illustrator transfer.";return false;}
+ update();if(!go.IsEnabled)return false;
+ old=inputs.Select(t=>t.Text).Concat(new[]{marks.SelectedIndex.ToString(),spacing.SelectedIndex.ToString(),sides.SelectedIndex.ToString(),
+ source.SelectedIndex.ToString(),path,style.SelectedIndex.ToString(),tint.SelectedIndex.ToString(),markColor.SelectedIndex.ToString(),BannerSettingsVersion}).ToArray();
+ persist();save("banner-plan",current.rows);return true;
+ };
+ saveOnly.Click+=(s,e)=>Safe(()=>{
+ if(savePlan())note.Text="Setup saved. "+(source.SelectedIndex==0?"Select one grouped logo. ":"")+"In the DeSignForge panel, click Create banner from saved setup.";
+ });
+ go.Click+=async(s,e)=>{
+ bool started=false;
+ try{
+ if(!savePlan())return;
+ string script=System.IO.Path.Combine(root,"Create Banner.jsx");
+ if(!File.Exists(script))throw new Exception("Missing Create Banner.jsx. Reinstall Studio.");
+ sending=started=true;fields.IsEnabled=go.IsEnabled=saveOnly.IsEnabled=false;
+ note.Text="Confirm the new document in Illustrator. The setup is saved.";
+ string result=await Execute("$.evalFile(File("+Encoded(script)+"));",source.SelectedIndex!=0);
+ note.Text=string.IsNullOrWhiteSpace(result)||result=="undefined"?"Check Illustrator for the result before retrying.":result;
+ }catch(Exception ex){
+ note.Text=(started?"Check Illustrator before retrying. The saved setup is available from the DeSignForge panel. ":"")+ex.Message;
+ }finally{
+ if(started){sending=false;fields.IsEnabled=true;string status=note.Text;update();if(go.IsEnabled)note.Text=status;}
+ }
+ };
+
  update();if(test==null){win.ShowDialog();return;}
- File.WriteAllLines(test+".plan",current.rows);if(current.holes.Count!=12||current.tiles.Count<1)throw new Exception("Default layout");
+ File.WriteAllLines(test+".plan",current.rows);if(current.holes.Count!=12||current.tiles.Count<1||current.D!=.75)throw new Exception("Default layout");
+ var legacy=old.Take(16).ToArray();legacy[5]="0.125";legacy[12]="legacy-logo.ai";
+ var migrated=BannerSettings(legacy);
+ if(migrated[5]!="0.75"||migrated[12]!=legacy[12])throw new Exception("Legacy banner settings");
+ legacy[5]="0.25";migrated[5]="0.125";
+ if(BannerSettings(legacy)[5]!="0.25"||BannerSettings(migrated)[5]!="0.125")throw new Exception("Custom mark size");
+ source.SelectedIndex=1;inputs[0].Text="";
+ link(System.IO.Path.GetFullPath(test+".png"));
+ var reopened=BannerSettings(File.ReadAllLines(test+".settings"));
+ if(reopened[11]!="1"||reopened[12]!=path||reopened[0]!="96")throw new Exception("Remember linked logo independently of dimensions");
+ inputs[0].Text="96";
+ if(!go.IsEnabled||current.rows[2]!=path)throw new Exception("Linked logo plan");
  source.SelectedIndex=2;
+ if(current.rows[2]!="None")throw new Exception("No logos");
+ source.SelectedIndex=1;
+ if(current.rows[2]!=path)throw new Exception("Restore linked logo");
+ path=test+".missing";update();
+ if(go.IsEnabled)throw new Exception("Unavailable linked logo");
+ source.SelectedIndex=2;
+ marks.SelectedIndex=3;inputs[4].Text="0.25";
+ if(!go.IsEnabled||current.holes.Count!=0)throw new Exception("No marks should ignore the mark footprint");
+ marks.SelectedIndex=0;inputs[4].Text="0.5";
  for(int color=0;color<3;color++)for(int shape=0;shape<2;shape++){
  markColor.SelectedIndex=color;style.SelectedIndex=shape;
  if(!go.IsEnabled||!current.rows[1].EndsWith(" "+color))throw new Exception("Mark color plan");

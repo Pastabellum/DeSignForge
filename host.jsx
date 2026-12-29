@@ -74,12 +74,14 @@ function transfer(request){
 
  try{
  var arg=decodeURIComponent(encoded||""),root=dsHome();
- if(cmd=="proofpress"){
-  if(!app.documents.length)return "Open artwork in Illustrator first.";
+ if(cmd=="proofpress"||cmd=="banner"){
+  if(cmd=="proofpress"&&!app.documents.length)return "Open artwork in Illustrator first.";
   var base=arg.replace(/^file:\/\/\/(?=[A-Za-z]:)/i,"").replace(/\\/g,"/");
-  var script=File(base+"/ProofPress.jsx");
-  if(!script.exists)script=File(decodeURI(base)+"/ProofPress.jsx");
-  if(!script.exists)throw Error("Reinstall the panel. ProofPress.jsx is missing.");
+  var file=cmd=="banner"?"CreateBanner.jsx":"ProofPress.jsx";
+  var script=File(base+"/"+file);
+  if(!script.exists)script=File(decodeURI(base)+"/"+file);
+  if(!script.exists)throw Error("Reinstall the panel. "+file+" is missing.");
+  if(cmd=="banner")return $.evalFile(script)||"Check Illustrator for the banner.";
   $.evalFile(script);
   return "ProofPress closed.";
  }

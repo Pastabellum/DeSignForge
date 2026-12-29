@@ -2,7 +2,7 @@
 (function(){
 function build(file,testing){
  file.encoding="UTF-8";
- if(!file.open("r"))throw Error("Open Banner setup in DeSignForge and send a setup first.");
+ if(!file.open("r"))throw Error("In Studio, open Banner setup and choose Save setup for Illustrator panel first.");
  var rows=file.read().replace(/^\uFEFF/,"").replace(/\r/g,"").split("\n");file.close();
  if(rows[0]!="SF4")throw Error("Resend the banner setup.");
  var q=rows[1].split(" "),w=+q[0],h=+q[1],b=+q[2],diam=+q[3],maxH=+q[4],scale=+q[5],cross=+q[6],tint=+q[7],ink=q.length>8?+q[8]:0,u=72/scale,logo=rows[2],src=null,d=null;
@@ -77,6 +77,9 @@ function mark(x,y){
  guides.locked=true;if(seed)seed.remove();d.selection=null;d.activeLayer=art;app.redraw();return d;
  }catch(err){if(d)d.close(SaveOptions.DONOTSAVECHANGES);throw err;}
 }
-try{build(File(Folder.myDocuments.fsName+"/SignForge/banner-plan.txt"),false);}catch(e){alert("Banner setup (line "+e.line+"): "+e.message);}
+try{
+ var made=build(File(Folder.myDocuments.fsName+"/SignForge/banner-plan.txt"),false);
+ return made?"Created banner in a new Illustrator document.":"Banner creation cancelled.";
+}catch(e){var message="Banner setup (line "+e.line+"): "+e.message;alert(message);return "Error: "+message;}
 }());
 

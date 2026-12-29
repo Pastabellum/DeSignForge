@@ -1,6 +1,16 @@
-# DeSignForge Chrome 1.4.3 · Order email
+# DeSignForge Chrome 1.4.4
 
-For a workstation already running Start Job 1.2.1 or Chrome 1.3.x through 1.4.2, extract the repository and run Update Chrome.cmd with button.js, followups.js and job.js beside it. This backs up the installed Chrome folder and removes the queue reader from the manifest. For the full plugin ZIP, use Install.cmd. Reload DeSignForge at chrome://extensions and refresh all CoreBridge tabs. The Studio installer is unchanged.
+## Installation
+
+If you installed Chrome with Studio, continue at step 2. Each Windows user needs their own installation.
+
+1. Close active Start Job transfers and extract the full ZIP. Run `ProofPress\Install.cmd` from the Studio package or `Install.cmd` from the standalone Chrome package. In a full source checkout, run `StartJob\Install.cmd`. Each installs the same reader, extension and Windows helper. Upgrades back up the previous installation beside the StartJob12 folder.
+2. Open `chrome://extensions`. If DeSignForge is already loaded from the installed folder, click Reload. For a new setup, disable the legacy ProofPress extension, enable Developer mode and choose Load unpacked. Select `%LOCALAPPDATA%\DeSignForge\StartJob12\Chrome`. Verify version 1.4.4 and ID `befminekahppafgfaigdfbnkcnadbbii`.
+3. Refresh all CoreBridge tabs. Open a product, choose Copy Proof Data and check the production fields before approval. On an order, confirm the store Gmail address and designer signature in Draft Email.
+
+## Banner proofs
+
+Copy Proof Data and Offline.html use the same reader. A 13oz banner with only hemming selected should import as **13oz Banner**, **Full Color Print**, **Hemmed edges**. A selected grommet option uses the specified pitch or 24 inches by default. Double-sided banners omit hems. Check unfamiliar stocks and custom spacing flagged for review. Vinyl descriptions omit the ARLON brand and associated series.
 
 ## Start Job
 
@@ -16,4 +26,4 @@ No inbox access or automatic sending. Queue UI and scanning are removed. Previou
 
 ## Development
 
-Run python FollowUps/build.py PATH_TO_EXTRACTED_PREVIEW on a working copy of Start Job 1.2.1 or a 1.3.x or 1.4.x release. Run node FollowUps/test.cjs, node FollowUps/product-test.cjs and node FollowUps/job-test.cjs with Playwright and Chromium installed. CHROME can override the browser executable. Keep customer pages out of Git.
+Run `node StartJob/check.cjs` in the repository or `node check.cjs` beside Install.cmd in a package. With Playwright and Chromium installed, run `node banner-intake-test.cjs`, `node FollowUps/test.cjs`, `node FollowUps/product-test.cjs` and `node FollowUps/job-test.cjs` from the repository root. CHROME can override the browser executable. Keep customer pages out of Git.

@@ -1,18 +1,18 @@
-ProofPress 0.3.0   /   Tyler 2027   /   Illustrator pilot
+ProofPress 0.3.2   /   Tyler 2027   /   Illustrator pilot
 
-PROOFPRESS 0.3.0
+PROOFPRESS 0.3.2
 Proof rulers follow the source document. If General was already set to
 Points, choose your preferred units once under Edit > Preferences > Units.
 On Large Canvas, check the corrected inches in the dialog. Leave Source
 scale at 1 for full-size work. Use 10 only for artwork drawn at 1:10.
 Imported finished sizes are already full size. Check a 300 x 100 inch
-rectangle at 1:1 for 208.333 sq ft per face before sending a live proof.
+rectangle at 1:1 for 208.333 sq ft per face in the designer dialog.
 
 
 INSTALL
 Extract everything. Keep the new Illustrator folder intact, with both PNG
 files next to ProofPress.jsx. Keep the previous version separately during
-testing. Update Chrome separately using the steps below.
+testing. The full workstation install updates Chrome with option 4.
 
 DESIGN + MOCKUP
 Group the site photo and its artwork separately from the production design.
@@ -33,10 +33,28 @@ The width and height labels sit inside breaks in the dimension lines.
 When imported and selected sizes differ, verify the job and source scale.
 Use selected size x scale only when the artwork is the intended reference.
 
-COREBRIDGE 0.1.8
-Copy the contents of the new Chrome folder over the files in your existing
-unpacked extension folder. In chrome://extensions click Reload on ProofPress.
-Refresh the CoreBridge tab and copy fresh data. Confirm sizes marked estimated.
+COREBRIDGE 1.4.4
+Use full setup option 4. For Chrome only, run the Install.cmd beside the
+Chrome folder. Disable legacy ProofPress extensions. In chrome://extensions,
+choose Reload on DeSignForge or Developer mode > Load unpacked and select
+%LOCALAPPDATA%\DeSignForge\StartJob12\Chrome. Check 1.4.4, refresh the
+CoreBridge tabs and copy a fresh product. Verify sizes marked estimated.
+
+QUICK PROOF
+In the panel or Studio click Create proof. Pick the artwork source and
+click Quick Proof for internal review without job details. Customer Proof
+uses the new 2027 form. Confirm the designer on each PC and save defaults.
+Scale and area stay in the designer dialog. The customer sees Finished Size,
+Qty, Faces and Notes. Notes and color targets have dedicated spaces.
+
+BANNER PROOFS
+Check the imported stock, Full Color Print and requested finishing.
+Only a selected grommet option defaults to 24 inches. Check alternate
+spacing against the order. Double-sided banners omit hems. Blank finish
+uses a dash. Film can vary, so ARLON branding is omitted from vinyl specs.
+For Studio banners choose Active artboard to use the finished-edge guide
+without the bleed, marks or bleed logos. Use scale 10 for 1:10 artwork.
+If the guide was removed, select just the finished design and verify size.
 
 GREY VIEWING BOX
 Automatic for nonrectangular vector outlines and Circle / ellipse.
@@ -51,8 +69,8 @@ and regenerate older proofs. Saving an old proof again will not update it.
 
 PROOF FIELDS
 Material, Graphics, Finish / Install and both Notes lines are left aligned.
-Faces accepts 1, 2 or blank. When blank, Area / Face stays available and
-Faces and Total Print show dashes. Enter the face count for print totals.
+Faces accepts 1, 2 or blank. A blank shows a dash on the proof.
+Enter the face count for a print total in the designer dialog.
 
 COLOR TARGETS
 Each target uses its source color for an approximate preview. Confirm the
@@ -82,7 +100,7 @@ Expect one horizontal sheet at 32 ft² and one vertical sheet at 30 ft² total.
 The test uses the sample files in memory. Close the demo when done.
 
 NORMAL USE
-Open the design in Illustrator. Run Illustrator/ProofPress.jsx.
+Open the design in Illustrator. In the DeSignForge panel click Create proof.
 1. Choose the source. Selection together uses one sheet. Separate selected
    designs uses one per selected top-level object in Illustrator's selection
    order. Group each sign with its own contour first. All artboards follows
@@ -125,9 +143,7 @@ locked objects and large-canvas files before approving. Use a clean proof
 copy for unusual artwork. This is a simulated-test build.
 
 COREBRIDGE
-For new installs, if local extensions are allowed, load the Chrome folder
-at chrome://extensions using Developer mode > Load unpacked. Refresh the
-product page. Copy Proof Data works on orders and estimates. Alternatively
+See the Chrome setup instructions above. Refresh the product page. Copy Proof Data works on orders and estimates. Alternatively
 open Chrome/Offline.html and select saved product HTML. No API keys needed.
 Keep exported job HTML and clipboard contents private.
 

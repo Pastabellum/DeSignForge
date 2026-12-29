@@ -5,7 +5,10 @@ import xml.etree.ElementTree as ET
 
 ROOT=Path(__file__).resolve().parent
 PANEL='com.designforge.proof'
-VERSION='1.0 RC3'
+VERSION='1.0 RC4'
+PANEL_VERSION='0.9.11'
+PROOF_VERSION='0.3.2'
+CHROME_VERSION='1.4.4'
 MARK='DeSignForge Studio managed installation'
 def hashfile(p):
     return hashlib.sha256(p.read_bytes()).hexdigest()
@@ -20,7 +23,7 @@ def compile_app(stage):
     if not compiler.is_file():raise RuntimeError('Windows .NET Framework 4.8 compiler unavailable. Install only the panel or ask IT.')
     sources=['Library.cs','Transfer.cs','Banner.cs','Split.cs']
     inputs={name:stage/'Source'/name for name in sources+['Library.xaml','Split.xaml']}
-    inputs.update({'Index.jsx':stage/'Index Library.jsx','Transfer.jsx':stage/'Apply Preset.jsx'})
+    inputs.update({'DeSignForge.ico':stage/'DeSignForge.ico','Index.jsx':stage/'Index Library.jsx','Transfer.jsx':stage/'Apply Preset.jsx'})
     missing=[str(p) for p in inputs.values() if not p.is_file() or not p.stat().st_size]
     if missing:raise RuntimeError('Missing build inputs. Extract the complete release.\n'+'\n'.join(missing))
     logdir=Path(os.environ['LOCALAPPDATA'])/'DeSignForge/Logs'
@@ -33,11 +36,11 @@ def compile_app(stage):
         for name,src in inputs.items():
             shutil.copyfile(src,work/name)
             if hashfile(src)!=hashfile(work/name):raise RuntimeError('Build input copy failed: '+name)
-        args=[str(compiler),'/nologo','/target:winexe','/codepage:65001','/out:DeSignForge.exe','/r:System.Xaml.dll','/r:System.Windows.Forms.dll','/r:System.Drawing.dll']
+        args=[str(compiler),'/nologo','/target:winexe','/codepage:65001','/out:DeSignForge.exe','/win32icon:DeSignForge.ico','/r:System.Xaml.dll','/r:System.Windows.Forms.dll','/r:System.Drawing.dll']
         args+=['/r:'+str(net/'WPF'/(n+'.dll')) for n in ['WindowsBase','PresentationCore','PresentationFramework']]
-        args+=['/resource:'+name+','+name for name in inputs if name not in sources]
+        args+=['/resource:'+name+','+name for name in inputs if name not in sources and not name.endswith('.ico')]
         args+=sources
-        print('Verified all 8 build inputs. Compiling in',work,flush=True)
+        print('Verified Studio sources, resources and icon. Compiling in',work,flush=True)
         result=subprocess.run(args,cwd=work,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
         output=result.stdout.decode('utf-8',errors='replace')
         log.write_text('Studio '+VERSION+'\n'+subprocess.list2cmdline(args)+'\n'+output+'\nExit code '+str(result.returncode),encoding='utf-8')
@@ -53,13 +56,74 @@ def check_target(dest,kind):
         if ET.parse(dest/'CSXS/manifest.xml').getroot().get('ExtensionBundleId')==PANEL:return
     elif (dest/'.studio-install').is_file() and (dest/'.studio-install').read_text().startswith(MARK):return
     raise RuntimeError('Unrecognized installation. No replacement at '+str(dest))
-def setup(appdata,local,mode,build=compile_app,check=ensure_closed):
+def add_shortcuts(root,programs):
+    # Use the installed icon helper even with the embedded Python's isolated path.
+    import importlib.util
+    spec=importlib.util.spec_from_file_location('StudioIcon',root/'StudioIcon/UpdateIcon.py')
+    helper=importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(helper)
+    desktop=Path(helper.powershell("""[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false)
+        [Environment]::GetFolderPath('DesktopDirectory')""").decode('utf-8-sig').strip())
+    if not desktop.is_absolute():raise RuntimeError('Cannot locate the desktop.')
+    for folder in [programs,desktop]:
+        folder.mkdir(parents=True,exist_ok=True)
+        link=folder/(helper.TITLE+'.lnk')
+        if link.is_file():
+            backup=root.parent/'Backups'/('Shortcut-'+datetime.datetime.now().strftime('%Y%m%d-%H%M%S-%f'))
+            backup.mkdir(parents=True)
+            shutil.copy2(link,backup/link.name)
+        helper.shortcut(link,root/helper.EXE,root/helper.ICO)
+    old=programs/(helper.TITLE+'.cmd')
+    if old.is_file() and old.read_bytes().replace(b'\r\n',b'\n').strip()==helper.LEGACY.encode():
+        old.unlink()
+
+def install_chrome(root):
+    system=Path(os.environ['SystemRoot'])/'System32/cmd.exe'
+    subprocess.run([str(system),'/d','/c','Install.cmd','--bundled'],cwd=root/'ProofPress',check=True)
+
+def panel_version(folder):
+    xml=ET.parse(folder/'CSXS/manifest.xml').getroot()
+    return xml.get('ExtensionBundleVersion') if xml.get('ExtensionBundleId')==PANEL else None
+
+def report_versions(appdata,local):
+    studio=local/'DeSignForge/Studio'
+    panel=appdata/'Adobe/CEP/extensions'/PANEL
+    chrome=local/'DeSignForge/StartJob12/Chrome'
+    versions=[('Studio',studio,lambda:(studio/'.studio-install').read_text().replace(MARK,'').strip(),VERSION),
+              ('Illustrator panel',panel,lambda:panel_version(panel),PANEL_VERSION),
+              ('Chrome files',chrome,lambda:json.loads((chrome/'manifest.json').read_text(encoding='utf-8-sig'))['version'],CHROME_VERSION)]
+    for name,path,read,expected in versions:
+        try:actual=read()
+        except (OSError,ValueError,KeyError,ET.ParseError):actual='missing or unmanaged'
+        print(name,actual,'at',path,'[current]' if actual==expected else '[expected '+expected+']')
+    # A manual script replacement can leave the installer marker looking current.
+    manifest=json.loads((ROOT/'Package.json').read_text(encoding='utf-8'))
+    for label,folder in [('Studio',studio/'ProofPress/Illustrator'),('Panel',panel)]:
+        for file in ['ProofPress.jsx','Wide-2027.png','Tall-2027.png']:
+            target=folder/file
+            expected=manifest['ProofPress/Illustrator/'+file]
+            if not target.is_file() or hashfile(target)!=expected:
+                print(label+' proof script or templates differ from ProofPress '+PROOF_VERSION+':',target)
+                break
+        else:print(label+' proof files match ProofPress '+PROOF_VERSION)
+    reader=chrome/'read.js'
+    if reader.is_file() and hashfile(reader)!=manifest['ProofPress/Chrome/read.js']:
+        print('Chrome proof reader differs from '+CHROME_VERSION+'. Update the extension files.')
+    for parent in [panel.parent]+[Path(os.environ[k])/'Common Files/Adobe/CEP/extensions' for k in ['ProgramFiles','ProgramFiles(x86)'] if os.environ.get(k)]:
+        for file in parent.glob('*/CSXS/manifest.xml'):
+            other=file.parents[1]
+            if other==panel:continue
+            try:
+                if panel_version(other):print('Check for a duplicate Illustrator panel at',other)
+            except (OSError,ET.ParseError):pass
+
+def setup(appdata,local,mode,build=compile_app,check=ensure_closed,chrome=install_chrome,shortcuts=add_shortcuts):
     check()
     manifest=json.loads((ROOT/'Package.json').read_text(encoding='utf-8'))
     jobs=[]
-    if mode in ('1','3'):jobs.append(('app',local/'DeSignForge/Studio',local/'DeSignForge/Backups'))
-    if mode in ('1','2'):jobs.append(('panel',appdata/'Adobe/CEP/extensions'/PANEL,appdata/'DeSignForge/Panel backups'))
-    if not jobs:raise ValueError('Choose 1, 2 or 3.')
+    if mode in ('1','3','4'):jobs.append(('app',local/'DeSignForge/Studio',local/'DeSignForge/Backups'))
+    if mode in ('1','2','4'):jobs.append(('panel',appdata/'Adobe/CEP/extensions'/PANEL,appdata/'DeSignForge/Panel backups'))
+    if not jobs:raise ValueError('Choose 1, 2, 3 or 4.')
     stages=[];applied=[]
     stamp=datetime.datetime.now().strftime('%Y%m%d-%H%M%S-%f')
     try:
@@ -82,10 +146,14 @@ def setup(appdata,local,mode,build=compile_app,check=ensure_closed):
                 if hashfile(out)!=digest:raise RuntimeError('Damaged package. Extract a fresh ZIP. File '+rel)
             if kind=='app':
                 print('Building Studio...',flush=True)
+                if json.loads((stage/'ProofPress/Chrome/manifest.json').read_text())['version']!=CHROME_VERSION:
+                    raise ValueError('Mixed Chrome package')
                 build(stage)
                 (stage/'.studio-install').write_text(MARK+' '+VERSION)
             else:
-                if not (stage/'ProofPress.jsx').exists():raise ValueError('Incomplete panel')
+                if panel_version(stage)!=PANEL_VERSION:raise ValueError('Mixed panel package')
+                for script in ['ProofPress.jsx','CreateBanner.jsx','Wide-2027.png','Tall-2027.png','index.html','panel.js','host.jsx','META-INF/signatures.xml']:
+                    if not (stage/script).is_file():raise ValueError('Incomplete panel: '+script)
                 check_target(stage,'panel')
         check()
         for stage,dest,backup in stages:
@@ -97,6 +165,8 @@ def setup(appdata,local,mode,build=compile_app,check=ensure_closed):
             applied.append((dest,backup if previous else None,stage))
             stage.rename(dest)
             print('Installed',dest)
+        if mode=='4':
+            chrome(local/'DeSignForge/Studio')
     except Exception:
         for dest,backup,stage in reversed(applied):
             try:
@@ -107,24 +177,30 @@ def setup(appdata,local,mode,build=compile_app,check=ensure_closed):
     finally:
         for stage,_,_ in stages:
             if stage.exists():shutil.rmtree(stage,ignore_errors=True)
-    if mode in ('1','3'):
+    if mode in ('1','3','4'):
         folder=appdata/'Microsoft/Windows/Start Menu/Programs'
         try:
-            folder.mkdir(parents=True,exist_ok=True)
-            shortcut=folder/'DeSignForge Studio.cmd'
-            body='@echo off\nstart "" "%LOCALAPPDATA%\\DeSignForge\\Studio\\DeSignForge.exe"\n'
-            if not shortcut.exists():shortcut.write_text(body,encoding='ascii')
-            if shortcut.read_text(encoding='ascii')==body:print('Launch DeSignForge Studio from Start.')
-        except OSError as e:print('Could not add Start menu entry:',e)
+            shortcuts(local/'DeSignForge/Studio',folder)
+            print('Launch DeSignForge Studio from Start or the desktop.')
+        except Exception as e:
+            print('Could not update shortcuts. Launch the installed EXE directly.',e)
         print('Desktop app:',local/'DeSignForge/Studio/DeSignForge.exe')
-    if mode in ('1','2'):print('In Illustrator choose Window > Extensions > DeSignForge.')
+    if mode in ('1','2','4'):print('In Illustrator choose Window > Extensions > DeSignForge. Look for panel '+PANEL_VERSION+' and ProofPress '+PROOF_VERSION+'.')
+    if mode=='4':print('Load or reload Chrome '+CHROME_VERSION+' at chrome://extensions and refresh CoreBridge tabs.')
 if __name__=='__main__':
     try:
-        print('DeSignForge Studio '+VERSION+' | created by Allen Dannhaeuser\nClose Illustrator and Studio. Existing managed installations will be backed up.\n1  Studio + Illustrator panel\n2  Illustrator panel only\n3  Studio desktop only\nEnter  Q  to cancel.')
-        choice=input('Install or update [1/2/3/Q]  ').strip()
+        appdata,local=Path(os.environ['APPDATA']),Path(os.environ['LOCALAPPDATA'])
+        print('DeSignForge Studio '+VERSION+' | created by Allen Dannhaeuser\n')
+        report_versions(appdata,local)
+        if sys.argv[1:]==['--versions']:sys.exit(0)
+        print('\nClose Illustrator and Studio. Existing managed installations will be backed up.\n'
+              '4  Complete workstation (Studio + Illustrator panel + Chrome and local Start Job helper)\n'
+              '1  Studio + Illustrator panel only\n2  Illustrator panel only\n3  Studio desktop only\nQ  Cancel')
+        choice=input('Install or update [4/1/2/3/Q]  ').strip()
         if choice.upper()=='Q':sys.exit(0)
-        setup(Path(os.environ['APPDATA']),Path(os.environ['LOCALAPPDATA']),choice)
-        print('Setup complete. Chrome and personal libraries were left alone.')
+        setup(appdata,local,choice)
+        print('\nSetup complete. Personal libraries were left alone.')
+        report_versions(appdata,local)
     except Exception as e:
         print('Setup stopped:',e)
         sys.exit(1)

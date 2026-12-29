@@ -1,6 +1,6 @@
 const fs=require('fs'),assert=require('assert')
 let code=fs.readFileSync('ProofPress.jsx','utf8').split('\n').slice(1).join('\n');new Function(code)
-let render=new Function('layer','app','Justification','X','Y','x','y','L','w','h','var names={Width:"width",Height:"height"},dimensionBlue={},overflow=[],sheet={dim:true,shape:0};'+code.slice(code.indexOf(' function text(name,str'),code.indexOf(' function staff('))+code.split('\n').find(l=>l.includes('function line(l,t'))+'\n'+code.slice(code.indexOf(' if(sheet.dim&&'),code.indexOf(' var values=[w+')))
+let render=new Function('layer','app','Justification','X','Y','x','y','L','w','h','var names={Width:"width",Height:"height"},dimensionBlue={},overflow=[],sheet={dim:true,shape:0};'+code.slice(code.indexOf(' function text(name,str'),code.indexOf(' function mid('))+code.split('\n').find(l=>l.includes('function line(l,t'))+'\n'+code.slice(code.indexOf(' if(sheet.dim&&'),code.indexOf(' var rowX=')))
 for(let [width,height] of [[178.3,327.9],[646,100],[2,100],[220,3],[466,420],[100,240]]){
  let lines=[],labels=[]
  let layer={pathItems:{add:()=>({setEntirePath:p=>lines.push(p)})},textFrames:{add(){let t={textRange:{paragraphAttributes:{},characterAttributes:{}},get width(){return this.contents.length*this.textRange.characterAttributes.size*.53},get height(){return this.textRange.characterAttributes.size}};labels.push(t);return t}}}

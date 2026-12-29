@@ -1,24 +1,27 @@
-DeSignForge Studio 1.0 RC3   |   ProofPress 0.3.0   |   Windows x64 + Illustrator 2026
+DeSignForge Studio 1.0 RC4   |   ProofPress 0.3.2   |   Windows x64 + Illustrator 2026
 
-PROOFPRESS 0.3.0
+PROOFPRESS 0.3.2
 Proof rulers follow the source document. If General was already set to
 Points, choose your preferred units once under Edit > Preferences > Units.
 On Large Canvas, check the corrected inches in the dialog. Leave Source
 scale at 1 for full-size work. Use 10 only for artwork drawn at 1:10.
 Imported finished sizes are already full size. Check a 300 x 100 inch
-rectangle at 1:1 for 208.333 sq ft per face before sending a live proof.
+rectangle at 1:1 for 208.333 sq ft per face in the designer dialog.
 
 created by Allen Dannhaeuser
 
 INSTALL OR UPDATE
 Extract All into a new local folder. Close Illustrator and Studio, then
-double-click Install or Update.cmd. Choose 1 for both, 2 for the panel only,
-or 3 for the desktop only. No PowerShell or separate Python install needed.
+double-click Install or Update.cmd. Choose 4 for a complete workstation.
+Options 1, 2 and 3 update Studio and panel, panel only or Studio only.
+The offline installer includes Python. The shortcut step uses Windows PowerShell.
 The desktop uses the Windows .NET Framework 4.8 compiler. Studio appears
 in Start under DeSignForge Studio. If needed, open the executable at
 %LOCALAPPDATA%\DeSignForge\Studio\DeSignForge.exe.
 Panel-only manual installation is also in Manual Panel/READ ME FIRST.txt.
-Keep Chrome 0.1.8 if installed. Older versions need the update below.
+Open the Start menu shortcut after upgrading. Old portable copies and
+pinned shortcuts may still open an older version. Check versions with
+Check Versions.cmd and re-pin the installed app if needed.
 
 Run setup again from each NEW download to update. No automatic network checks.
 Keep personal artwork outside the managed install folders. Setup replaces
@@ -28,7 +31,7 @@ the corresponding dated backup to the original location.
 Desktop backups   %LOCALAPPDATA%\DeSignForge\Backups
 Panel backups     %APPDATA%\DeSignForge\Panel backups
 Panel location    %APPDATA%\Adobe\CEP\extensions\com.designforge.proof
-This release includes Illustrator panel 0.9.10 and Chrome 0.1.8.
+This release includes Illustrator panel 0.9.11 and Chrome 1.4.4.
 Verify native saves and artwork placement on one Windows workstation first.
 
 DESIGN ELEMENTS
@@ -44,10 +47,28 @@ The width and height labels sit inside breaks in the dimension lines.
 When imported and selected sizes differ, verify the job and source scale.
 Use selected size x scale only when the artwork is the intended reference.
 
-COREBRIDGE 0.1.8
-Copy the contents of the new Chrome folder over the files in your existing
-unpacked extension folder. In chrome://extensions click Reload on ProofPress.
-Refresh the CoreBridge tab and copy fresh data. Confirm sizes marked estimated.
+COREBRIDGE 1.4.4
+Use full setup option 4. For Chrome only, run the Install.cmd beside the
+Chrome folder. Disable legacy ProofPress extensions. In chrome://extensions,
+choose Reload on DeSignForge or Developer mode > Load unpacked and select
+%LOCALAPPDATA%\DeSignForge\StartJob12\Chrome. Check 1.4.4, refresh the
+CoreBridge tabs and copy a fresh product. Verify sizes marked estimated.
+
+QUICK PROOF
+In the panel or Studio click Create proof. Pick the artwork source and
+click Quick Proof for internal review without job details. Customer Proof
+uses the new 2027 form. Confirm the designer on each PC and save defaults.
+Scale and area stay in the designer dialog. The customer sees Finished Size,
+Qty, Faces and Notes. Notes and color targets have dedicated spaces.
+
+BANNER PROOFS
+Check the imported stock, Full Color Print and requested finishing.
+Only a selected grommet option defaults to 24 inches. Check alternate
+spacing against the order. Double-sided banners omit hems. Blank finish
+uses a dash. Film can vary, so ARLON branding is omitted from vinyl specs.
+For Studio banners choose Active artboard to use the finished-edge guide
+without the bleed, marks or bleed logos. Use scale 10 for 1:10 artwork.
+If the guide was removed, select just the finished design and verify size.
 
 GREY VIEWING BOX
 Automatic for nonrectangular vector outlines and Circle / ellipse.
@@ -62,8 +83,8 @@ and regenerate older proofs. Saving an old proof again will not update it.
 
 PROOF FIELDS
 Material, Graphics, Finish / Install and both Notes lines are left aligned.
-Faces accepts 1, 2 or blank. When blank, Area / Face stays available and
-Faces and Total Print show dashes. Enter the face count for print totals.
+Faces accepts 1, 2 or blank. A blank shows a dash on the proof.
+Enter the face count for a print total in the designer dialog.
 
 COLOR TARGETS
 Each target uses its source color for an approximate preview. Confirm the
@@ -204,9 +225,11 @@ BANNER SETUP
    Spacing is the maximum center-to-center distance in even mode. Exact
    spacing starts from the left and top and leaves a final remainder gap.
    Hem offset is measured outward from the finished edge.
-   Default marks are open crosses 0.125 in across, centered 0.5 in OUTSIDE
+   Default marks are open crosses 0.75 in across, centered 0.5 in OUTSIDE
    the finished edge. Solid dots are optional. Corner centers are on the top
    and bottom hems. Mark size is the total cross span or dot diameter.
+   An old saved 0.125 default becomes 0.75 once. You can set it back and
+   save if that size was intentional. Other saved sizes stay unchanged.
 3. Set target logo spacing and maximum height. Repeats fit between marks.
    End gaps too small to hold a repeat can be skipped. Actual spacing and
    repeat count change with mark position. Green bars indicate logo positions
@@ -219,10 +242,13 @@ BANNER SETUP
    brushes and complex appearances first. White rounded backing keeps original
    colors on an editable white rounded rectangle and also works on linked
    logos. White is paper white (zero CMYK), not a white-ink spot channel.
-   Use a tightly cropped file. Send setup to Illustrator saves settings locally.
-5. For the selection option, select your grouped logo in Illustrator with V.
-   File > Scripts > Other Script > Create Banner.jsx builds a NEW CMYK document.
-   You can also run DeSignForge.jsx once and use Create banner from setup.
+   Use a tightly cropped file. Choosing a linked logo remembers its path
+   immediately for this Windows user. Reconnect or replace a missing link.
+5. For Selected Illustrator logo, select one group in Illustrator first.
+   Click Create banner in Illustrator, then confirm the new CMYK document.
+   Alternatively, click Save setup for Illustrator panel. In Illustrator
+   choose Window > Extensions > DeSignForge > Create banner from saved setup.
+   Both buttons use the same generator. Each confirmation creates a new file.
 6. Design on Artwork. Keep grommet centers and bleed logos above your artwork.
    The locked guide is the finished edge. Check logo fit, ink contrast, links
    and actual marks before exporting. This makes a template, not an automatic

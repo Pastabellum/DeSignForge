@@ -110,18 +110,18 @@ partial class Library {
   }catch(Exception ex){MessageBox.Show(w,ex.Message,"DeSignForge");}
   finally{B("ProofPress").IsEnabled=B("Action").IsEnabled=true;sending=false;}
  }
- static string RunIllustrator(string body){
+ static string RunIllustrator(string body,bool startIfClosed){
  object ai=null;
  try{
  try{ai=Marshal.GetActiveObject("Illustrator.Application.30");}
- catch{if(Process.GetProcessesByName("Illustrator").Length==0)throw new Exception("Open Illustrator 2026.");ai=Activator.CreateInstance(Type.GetTypeFromProgID("Illustrator.Application.30",true));}
+ catch{if(!startIfClosed&&Process.GetProcessesByName("Illustrator").Length==0)throw new Exception("Open Illustrator 2026 first.");ai=Activator.CreateInstance(Type.GetTypeFromProgID("Illustrator.Application.30",true));}
  object result=ai.GetType().InvokeMember("DoJavaScript",BindingFlags.InvokeMethod|BindingFlags.OptionalParamBinding,null,ai,new object[]{body,Type.Missing,Type.Missing});
  return Convert.ToString(result);
  }finally{if(ai!=null&&Marshal.IsComObject(ai))Marshal.ReleaseComObject(ai);}
  }
- static Task<string> Execute(string code){
+ static Task<string> Execute(string code,bool startIfClosed=false){
  var ts=new TaskCompletionSource<string>();
- var worker=new Thread(()=>{try{ts.SetResult(RunIllustrator(code));}catch(Exception ex){ts.SetException(ex.GetBaseException());}});
+ var worker=new Thread(()=>{try{ts.SetResult(RunIllustrator(code,startIfClosed));}catch(Exception ex){ts.SetException(ex.GetBaseException());}});
  worker.SetApartmentState(ApartmentState.STA);worker.IsBackground=true;worker.Start();return ts.Task;
  }
  async void SendPreset(Asset a){

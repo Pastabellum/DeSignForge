@@ -6,7 +6,7 @@ function call(cmd,arg,done){
  busy=true;document.querySelector('main').inert=true;say('Working in Illustrator…');
  const expr='dsfPanel7('+JSON.stringify(cmd)+','+JSON.stringify(encodeURIComponent(arg||''))+')';
  const unlock=()=>{busy=false;document.querySelector('main').inert=false;};
- const timer=cmd==="proofpress"?null:setTimeout(()=>{unlock();say('Still waiting. Check Illustrator for a dialog before retrying.');},120000);
+ const timer=(cmd==="proofpress"||cmd==="banner")?null:setTimeout(()=>{unlock();say('Still waiting. Check Illustrator for a dialog before retrying.');},120000);
  try{window.__adobe_cep__.evalScript(expr,result=>{clearTimeout(timer);
   busy=false;document.querySelector('main').inert=false;
   if(!result||/^(Error:|EvalScript error|undefined)/i.test(result)){say(result||'Illustrator did not respond.');return;}
@@ -37,13 +37,15 @@ function load(message){
  });render();say(message||'Select artwork for brushes and styles.');
  });
 }
-$('proofpress').onclick=()=>{
+function illustratorScript(cmd){
  try{
   const location=window.__adobe_cep__.getSystemPath('extension');
   if(!location)throw Error('Cannot locate the DeSignForge panel.');
-  call('proofpress',location,say);
+  call(cmd,location,say);
  }catch(e){say(String(e));}
 };
+$('proofpress').onclick=()=>illustratorScript('proofpress');
+$('banner').onclick=()=>illustratorScript('banner');
 $('hardware').onclick=()=>call('hardware','',say);
 $('refresh').onclick=()=>load();$('q').oninput=()=>{page=0;render();};
 $('prev').onclick=()=>{page--;render();};$('next').onclick=()=>{page++;render();};load();

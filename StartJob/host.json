@@ -1,0 +1,9 @@
+{
+  "name": "com.designforge.startjob",
+  "description": "DeSignForge Job Helper",
+  "type": "stdio",
+  "path": "Job.exe",
+  "allowed_origins": [
+    "chrome-extension://befminekahppafgfaigdfbnkcnadbbii/"
+  ]
+}

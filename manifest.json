@@ -1,5 +1,38 @@
 {
- "manifest_version":3,"name":"ProofPress • CoreBridge","version":"0.1.8",
- "description":"Copy proof fields from an order or estimate product to Illustrator on request.",
- "content_scripts":[{"matches":["https://*.corebridge.net/*"],"js":["read.js","button.js"],"run_at":"document_idle"}]
+  "manifest_version": 3,
+  "name": "DeSignForge | Start Job, ProofPress & Follow-Ups",
+  "version": "1.4.4",
+  "description": "Draft order emails in Gmail, start jobs and copy proof data.",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.corebridge.net/*"
+      ],
+      "js": [
+        "read.js",
+        "button.js",
+        "followups.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://fs2026.corebridge.net/DesignModule/DesignOrderView.aspx*"
+      ],
+      "js": [
+        "job.js"
+      ]
+    }
+  ],
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAyaDdH1Z08YFMp0qm0Zk2stttI1DvN1ZXZf4r5TVIDKIuWdVTLDctE99TjZxOeNtWTiXUjHlm5o5mNA+a8wXz89knmlI6R+UhwJe6d3LJSbPE3dUeZM64hvvlcnDkzdgvGwXbvYYp/bdr8/RDcLEyDcHuax9IZ0M/eX7kp1JwckINn35RMFlGogxjT9JeSocPWBlnQs7Arxgd2wOSw7XN/HoPlj/7C8uSJE4tickIvJHVa0vg0lGA0Exks1OxVLHp6wtmoz+GD5MztrIhzXPkKrghqXLOGJfyAEc5nPCMY3mE5wAl8s05oCBELPhy1crC4VEgHJg3L5RI4ltUm/DcbwIDAQAB",
+  "permissions": [
+    "nativeMessaging",
+    "storage"
+  ],
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "host_permissions": [
+    "https://corebridge.s3.amazonaws.com/*"
+  ]
 }
