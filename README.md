@@ -1,5 +1,7 @@
 # DeSignForge Studio 1.0 RC3
 
+**[Studio Windows icon update](StudioIcon/README.md)** · Close Studio, download the repository ZIP, extract it and run StudioIcon/Install-Icon.cmd against the installed app. [Standalone Windows icon](StudioIcon/DeSignForge.ico)
+
 **[Chrome 1.4.3 for Start Job](FollowUps/README.md)** supports Design Needed on estimates alongside In Design on paid orders. The Studio RC3 installer below remains separate.
 
 Created by Allen Dannhaeuser. Windows x64 and Illustrator 2026 release candidate.
