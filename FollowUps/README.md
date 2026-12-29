@@ -1,16 +1,16 @@
-# DeSignForge Chrome 1.4.5
+# DeSignForge Chrome 1.4.6
 
 ## Installation
 
 If you installed Chrome with Studio, continue at step 2. Each Windows user needs their own installation.
 
 1. Close active Start Job transfers and extract the full ZIP. Run `ProofPress\Install.cmd` from the Studio package or `Install.cmd` from the standalone Chrome package. In a full source checkout, run `StartJob\Install.cmd`. Each installs the same reader, extension and Windows helper. Upgrades back up the previous installation beside the StartJob12 folder.
-2. Open `chrome://extensions`. If DeSignForge is already loaded from the installed folder, click Reload. For a new setup, disable the legacy ProofPress extension, enable Developer mode and choose Load unpacked. Select `%LOCALAPPDATA%\DeSignForge\StartJob12\Chrome`. Verify version 1.4.5 and ID `befminekahppafgfaigdfbnkcnadbbii`.
+2. Open `chrome://extensions`. If DeSignForge is already loaded from the installed folder, click Reload. For a new setup, disable the legacy ProofPress extension, enable Developer mode and choose Load unpacked. Select `%LOCALAPPDATA%\DeSignForge\StartJob12\Chrome`. Verify version 1.4.6 and ID `befminekahppafgfaigdfbnkcnadbbii`.
 3. Refresh all CoreBridge tabs. Open a product, choose Copy Proof Data and check the production fields before approval. On an order, confirm the store Gmail address and designer signature in Draft Email.
 
 ## Updates from Studio
 
-Once you have loaded 1.4.5 from the installed folder, use **Update everything** in Studio. Open a CoreBridge page or return to one after setup. The extension checks its local manifest, defers a reload during active jobs, setup edits or drafts and reminds you to refresh tabs. Save your work before refreshing. If the old version persists, use Reload in Chrome and refresh the tabs. No additional browser permissions are needed.
+Once you have loaded 1.4.5 or newer from the installed folder, use **Update everything** in Studio. Open a CoreBridge page or return to one after setup. The extension checks its local manifest, defers a reload during active jobs, setup edits or drafts and reminds you to refresh tabs. Save your work before refreshing. If the old version persists, use Reload in Chrome and refresh the tabs. No additional browser permissions are needed.
 
 ## Banner proofs
 

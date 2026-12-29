@@ -1,10 +1,68 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self';style-src 'unsafe-inline';form-action 'none';base-uri 'none'">
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self';style-src 'unsafe-inline';form-action 'none';base-uri 'none'">
 <title>ProofPress | Local product import</title>
-<style>body{margin:10vh auto;max-width:640px;padding:25px;font:16px/1.55 system-ui;color:#192945;background:#f4f6fa}main{background:white;padding:32px;border-top:5px solid #183d8d}h1{margin:0;font-size:26px}small{color:#49617e}textarea{width:100%;box-sizing:border-box;padding:12px}button{background:#183d8d;color:white;padding:12px;border:0;font-weight:bold;cursor:pointer}button:disabled{opacity:.55}pre{white-space:pre-wrap}</style>
-<main><small>PROOFPRESS &nbsp; / &nbsp; OFFLINE IMPORT</small><h1>Copy one CoreBridge product</h1>
-<p>Choose a saved product page (.html). The file stays on this computer.</p>
-<input type="file" accept=".html,.htm" id="file"><pre id="info"></pre>
-<textarea readonly rows="5" id="data" aria-label="ProofPress import line"></textarea>
-<button disabled id="copy">Copy Proof Data</button> <span id="status"></span>
-<p>Paste into the CoreBridge box in ProofPress.jsx and click Import.</p></main>
-<script src="read.js"></script><script src="offline.js"></script></html>
+<style>
+* {box-sizing:border-box}
+body {margin:0;background:#f4f4f5;color:#1b1b1f;font:15px/1.5 "Segoe UI",Arial,sans-serif}
+main {margin:clamp(18px,7vh,78px) auto;width:min(660px,94vw);background:#fff;border:1px solid #dadadf;border-radius:9px;overflow:hidden}
+header,footer {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header {background:#19191c;color:#fff;font-size:17px;font-weight:600;padding:16px 5%}
+header span {margin-left:auto;color:#d6d6dc;font-size:13px;font-weight:400}
+section {padding:24px 5% 28px}
+h1 {margin:0;font-size:clamp(21px,4vw,26px);font-weight:600;line-height:1.25;letter-spacing:-.35px}
+p {color:#5d5e67;margin:7px 0 18px}
+label {display:block;font-weight:600;margin:20px 0 6px;font-size:14px}
+input,textarea {font:inherit;color:inherit;width:100%;border:1px solid #b9b9c1;border-radius:5px;background:white}
+input {padding:6px;font-size:14px}
+input::file-selector-button,button {padding:8px 13px;border:0;border-radius:4px;font:inherit;font-weight:600;cursor:pointer}
+input::file-selector-button {margin-right:12px;background:#ededf0;color:#19191c}
+input::file-selector-button:hover {background:#dfdfe4}
+textarea {display:block;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.55 Consolas,monospace;padding:12px;resize:vertical;min-height:84px;background:#fafafb}
+#info {margin-top:16px;overflow-wrap:anywhere;color:#aa271c;font-size:14px}
+#info:empty {display:none}
+dl {margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 16px;color:#1b1b1f;background:#f4f4f5;border-radius:5px;padding:13px}
+dl div {display:grid;grid-template-columns:90px minmax(0,1fr)}
+dt {color:#5d5e67}
+dd {margin:0;font-weight:600}
+.wide {grid-column:1/-1}
+.review {background:#fff4d9;color:#774012;padding:8px;border-radius:4px}
+.review dt {color:inherit}
+@media(max-width:600px){dl {grid-template-columns:minmax(0,1fr)}}
+footer {margin-top:18px}
+button {background:#c51e24;color:white;padding:10px 16px}
+button:enabled:hover {background:#ab141a}
+button:disabled {background:#e7e7eb;color:#64646d;cursor:default}
+:focus-visible {outline:2px solid #a7151c;outline-offset:3px}
+#status {color:#166443;font-weight:600}
+footer+p {font-size:14px;margin:12px 0 0}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <svg width="30" height="30" viewBox="0 0 256 256" aria-hidden="true">
+      <defs><linearGradient id="red" x2="1" y2="1"><stop stop-color="#ff251e"/><stop offset="1" stop-color="#900006"/></linearGradient></defs>
+      <rect width="256" height="256" rx="40" fill="url(#red)"/>
+      <path fill="#111113" d="M21 51H235Q247 51 247 64V75Q247 85 236 87C186 99 167 129 177 162Q181 178 214 188V215H43V188C90 188 97 138 65 113Q37 94 15 71Q0 51 21 51Z"/>
+      <path fill="#fafafa" d="M13 62Q13 55 21 55H235Q243 55 243 62ZM127 90C121 123 105 155 78 184Q110 190 110 211H146Q146 190 178 184C153 155 136 123 130 90V160A7 7 0 1 1 127 160Z"/>
+    </svg>
+    ProofPress <span>Offline import</span>
+  </header>
+  <section>
+    <h1>Copy one CoreBridge product</h1>
+    <p id="instructions">Choose a saved product page (.html). The file stays on this computer.</p>
+    <input type="file" accept=".html,.htm" id="file" aria-label="CoreBridge product page" aria-describedby="instructions">
+    <div id="info" aria-live="polite"></div>
+    <label for="data">ProofPress import line</label>
+    <textarea readonly rows="4" id="data" aria-label="ProofPress import line"></textarea>
+    <footer><button disabled id="copy">Copy Proof Data</button> <span id="status" role="status"></span></footer>
+    <p>Paste into the CoreBridge box in ProofPress.jsx and click Import.</p>
+  </section>
+</main>
+<script src="read.js"></script><script src="offline.js"></script>
+</body>
+</html>

@@ -1,11 +1,156 @@
-<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src file:; style-src 'unsafe-inline'; script-src 'self'"><title>DeSignForge</title>
+<!doctype html>
+<html lang="en" data-theme="forge">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src file:; style-src 'unsafe-inline'; script-src 'self'">
+<title>DeSignForge</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#303033;color:#eee;font:12px "Segoe UI",sans-serif}main{padding:12px;display:flex;flex-direction:column;gap:8px;height:100vh;min-height:310px}
-header,footer,.row{display:flex;align-items:center;gap:6px}header{justify-content:space-between}b{font-size:14px;letter-spacing:.1px}button,input{font:inherit;min-width:0;padding:6px 8px;border-radius:4px;border:1px solid #58585a;background:#414144;color:inherit}button{cursor:pointer}button:hover{background:#535356;border-color:#82dac4}button:disabled{opacity:.55}input{background:#232326;flex:1;width:100%}input::placeholder{color:#bcbcc1}button.primary{background:#80dfc5;border:0;color:#102923;font-weight:600}button.primary:hover{background:#a6ebda}#grid{flex:1;min-height:66px;overflow:auto;display:grid;align-content:start;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px}
-#grid button{padding:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}img,.tile{background:#fff;color:#34363b;display:block;width:100%;height:62px;object-fit:contain;border-radius:2px;margin-bottom:4px;line-height:62px}
-footer{justify-content:space-between}#status{line-height:16px;color:#a5dfcf;overflow-wrap:anywhere;max-height:64px;overflow:auto}hr{margin:1px 0;border:0;border-top:1px solid #535356}#empty{grid-column:1/-1;line-height:18px;color:#c9c9cf}#folder{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;text-align:left}#open{flex:1}small{color:#bdbdc0}
-main{min-height:0;padding:10px;gap:7px}header{border-bottom:1px solid #505052;padding-bottom:8px}b{color:#94ebd7}small{font-size:10px;letter-spacing:1px}button{font-weight:500}#grid{grid-template-columns:repeat(auto-fill,minmax(82px,1fr))}#hardware{color:#9debd6;background:#253f3b;border-color:#47746b;padding:8px;font-weight:600}#status{flex-shrink:0}body{overflow:auto}main{min-height:350px}input:focus{outline:1px solid #81d7c0}@media(max-width:240px){.row{flex-wrap:wrap}.row input{min-width:85px}header{flex-wrap:wrap}main{min-height:410px}} main{min-height:240px;height:auto}details{background:#29292b;border-radius:6px;padding:9px}summary{cursor:pointer;color:#aff0dc;font-weight:600}details .row{margin:9px 0;flex-wrap:wrap}#grid{max-height:365px}#status{line-height:1.45;min-height:32px}aside{color:#c3c5cb;font-size:11px;padding:6px 0;text-align:center}#proofpress{font-size:14px}#hardware{background:#404044;color:white;border-color:#56565b}header{padding-top:6px}footer{margin-top:8px} </style></head><body><main>
-<header><b>DeSignForge</b><small>Panel 0.9.12</small></header>
-<button class="primary" style="padding:9px;font-weight:600" id="proofpress" title="Proof a selection or batch artboards">Create proof…</button><button id="banner" title="Use the last banner plan saved from Studio">Create banner from saved setup</button><button id="hardware">Place proof hardware…</button><div id="status" role="status"></div><details><summary>Brushes and graphic styles</summary><div class="row"><input id="q" placeholder="Brushes and styles" aria-label="Search"><button id="refresh">Refresh</button></div>
-<div id="grid"></div><footer><button id="prev">Back</button><span id="count"></span><button id="next">Next</button></footer>
-</details><aside>ProofPress 0.3.2<br>created by Allen Dannhaeuser</aside></main><script src="panel.js"></script></body></html>
+:root {
+  color-scheme:dark;
+  --base:#1b1b1e; --surface:#29292e; --raised:#35353b; --line:#48484e;
+  --ink:#fafafa; --muted:#bdbdc6; --quiet:#a4a4af;
+  --accent:#c51e24; --hover:#df2229; --on-accent:white; --focus:#ff928f;
+  --danger:#ffa5a3; --gutter:14px;
+}
+:root[data-theme="light"] {
+  color-scheme:light;
+  --base:#f4f4f5; --surface:white; --raised:#ededf0; --line:#c9c9cf;
+  --ink:#202024; --muted:#53545c; --quiet:#62636d;
+  --hover:#a7191f; --focus:#b11920; --danger:#a4161c;
+}
+:root[data-theme="classic"] {
+  --base:#142638; --surface:#20384c; --raised:#28475d; --line:#466276;
+  --ink:#fff; --muted:#c3d4de; --quiet:#a7bdcc;
+  --accent:#73e0be; --hover:#98efd5; --on-accent:#143447; --focus:#9ff1db;
+  --danger:#ffb5b3;
+}
+* { box-sizing:border-box }
+body { margin:0; background:var(--base); color:var(--ink); font:13px/1.4 "Segoe UI",Arial,sans-serif }
+main { padding:var(--gutter); min-height:100vh; display:flex; flex-direction:column }
+header, .brand, button, summary, .row, .pager, footer, label { display:flex; align-items:center }
+header, .row, .pager, footer { justify-content:space-between }
+header { margin-bottom:16px; flex-wrap:wrap }
+.brand { letter-spacing:-.25px; font-size:16px; font-weight:600 }
+.brand svg { margin-right:8px }
+small, footer { font-size:11px; color:var(--quiet) }
+button, input, select {
+  padding:6px 9px; min-width:0; border-radius:5px; background:var(--surface);
+  color:var(--ink); border:1px solid var(--line); font:inherit;
+}
+button, summary, select { cursor:pointer }
+button { justify-content:center; font-weight:500 }
+button:hover:not(:disabled), select:hover { background:var(--raised) }
+button:disabled { opacity:.46; cursor:default }
+button:focus, summary:focus, input:focus, select:focus { outline:2px solid var(--focus); outline-offset:2px }
+:focus:not(:focus-visible) { outline:none }
+input:focus { border-color:var(--focus) }
+.action { min-height:37px; width:100%; justify-content:flex-start; padding:8px 12px; text-align:left }
+.action + .action { margin-top:7px }
+.action svg { flex:none; width:18px; height:18px; margin-right:10px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linejoin:round; stroke-linecap:round }
+#proofpress { min-height:44px; font-size:14px; font-weight:600; color:var(--on-accent); background:var(--accent); border-color:transparent }
+#proofpress:hover { background:var(--hover) }
+#status { font-size:12px; overflow-wrap:anywhere; padding:9px 1px 0; color:var(--muted); max-height:100px; overflow:auto }
+#status:empty { padding:0 }
+#status.error { color:var(--danger) }
+details { margin:14px 0; border-top:1px solid var(--line) }
+summary { padding:13px 0 0; font-weight:600; list-style:none }
+summary::-webkit-details-marker { display:none }
+summary::after {
+  content:""; width:6px; height:6px; flex:none; margin:1px 5px 3px auto;
+  border-right:1.5px solid var(--muted); border-bottom:1.5px solid var(--muted); transform:rotate(45deg);
+}
+details[open] summary::after { transform:rotate(225deg); margin-top:6px }
+.row { margin-top:11px }
+#q { flex:1; width:100%; margin-right:7px; font-size:12px }
+#q::placeholder { color:var(--quiet) }
+#refresh, .pager button { font-size:12px }
+#grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(82px,1fr)); gap:6px; margin-top:9px; max-height:300px; max-height:max(83px,calc(100vh - 397px)); overflow:auto }
+#grid button { display:block; padding:4px; overflow:hidden; font-size:12px; text-overflow:ellipsis; white-space:nowrap }
+#grid button:focus { outline-offset:-2px }
+#grid img, .tile { width:100%; height:52px; object-fit:contain; display:block; border-radius:2px; margin-bottom:4px; background:#fff; color:#34343b; line-height:52px }
+.tile { font-size:10px; overflow:hidden; text-overflow:ellipsis }
+#empty { grid-column:1/-1; font-size:12px; line-height:1.5; color:var(--muted) }
+.pager { margin-top:8px; flex-wrap:wrap }
+.pager[hidden] { display:none }
+#count { color:var(--muted); font-size:12px; font-variant-numeric:tabular-nums }
+footer { flex-wrap:wrap; margin-top:auto; border-top:1px solid var(--line); padding-top:9px }
+label { font-size:12px; color:var(--muted) }
+select { margin-left:6px; padding:4px 5px; font-size:12px }
+@media(max-width:260px) {
+  :root { --gutter:10px }
+  header { margin-bottom:11px }
+  .brand { font-size:14px }
+  .brand svg { width:23px; height:23px; margin-right:6px }
+  .action { padding:7px; font-size:12px; min-height:34px }
+  .action svg { margin-right:7px; width:16px; height:16px }
+  #proofpress { font-size:13px; min-height:36px }
+  details { margin:12px 0 }
+  summary { font-size:12px }
+}
+@media(max-width:225px) {
+  header small { margin:1px 0 0 29px }
+  .row, footer { align-items:stretch; flex-direction:column }
+  #q { flex:auto; margin:0 0 6px }
+  #count { flex:0 0 100%; order:-1; text-align:center; margin-bottom:5px }
+  label { justify-content:space-between; margin-bottom:8px }
+  select { flex:1 }
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand">
+      <svg width="29" height="29" viewBox="0 0 256 256" aria-hidden="true">
+        <defs><linearGradient id="red" x2="1" y2="1"><stop stop-color="#ff251e"/><stop offset="1" stop-color="#900006"/></linearGradient></defs>
+        <rect width="256" height="256" rx="40" fill="url(#red)"/>
+        <path fill="#111113" d="M21 51H235Q247 51 247 64V75Q247 85 236 87C186 99 167 129 177 162Q181 178 214 188V215H43V188C90 188 97 138 65 113Q37 94 15 71Q0 51 21 51Z"/>
+        <path fill="#fafafa" d="M13 62Q13 55 21 55H235Q243 55 243 62ZM127 90C121 123 105 155 78 184Q110 190 110 211H146Q146 190 178 184C153 155 136 123 130 90V160A7 7 0 1 1 127 160Z"/>
+      </svg>
+      DeSignForge
+    </div>
+    <small>Panel 0.9.13</small>
+  </header>
+
+  <button id="proofpress" class="action" title="Proof a selection or batch of artboards">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H5v18h14V8zM14 3v5h5M9 14l2 2 4-4"/></svg>
+    Create proof…
+  </button>
+  <button id="banner" class="action" title="Use the last banner setup saved in Studio">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="1"/><path d="M5 8h.1M19 8h.1M5 16h.1M19 16h.1"/></svg>
+    Create banner from saved setup
+  </button>
+  <button id="hardware" class="action">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>
+    Place proof hardware…
+  </button>
+  <div id="status" role="status" aria-atomic="true"></div>
+
+  <details id="library">
+    <summary>Brushes and graphic styles</summary>
+    <div class="row">
+      <input id="q" type="search" placeholder="Search library" aria-label="Search brushes and graphic styles">
+      <button id="refresh">Refresh</button>
+    </div>
+    <div id="grid"></div>
+    <div class="pager" hidden>
+      <button id="prev">Back</button>
+      <span id="count" aria-live="polite"></span>
+      <button id="next">Next</button>
+    </div>
+  </details>
+
+  <footer>
+    <label>Theme
+      <select id="theme">
+        <option value="forge">Forge</option>
+        <option value="light">Light</option>
+        <option value="classic">Classic</option>
+      </select>
+    </label>
+    <span title="Created by Allen Dannhaeuser">ProofPress 0.3.2</span>
+  </footer>
+</main>
+<script src="panel.js"></script>
+</body>
+</html>

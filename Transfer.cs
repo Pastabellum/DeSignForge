@@ -22,11 +22,11 @@ partial class Library {
  var choices=new[]{"My Symbols","Production Proofing","Hardware","ADA","Safety","Automotive","Customer Logos"}
  .Concat(Directory.GetFiles(folder,"*.ai").Select(p=>Path.GetFileNameWithoutExtension(p)).Where(n=>!string.Equals(n,"My Signs",StringComparison.OrdinalIgnoreCase)))
  .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
- var dialog=new Window{Owner=w,Title="Save Selection as Symbol",Width=455,SizeToContent=SizeToContent.Height,ResizeMode=ResizeMode.NoResize,WindowStartupLocation=WindowStartupLocation.CenterOwner,Background=Paint("#F2F4F7")};
+ var dialog=new Window{Owner=w,Title="Save selection as symbol",Width=455,SizeToContent=SizeToContent.Height,ResizeMode=ResizeMode.NoResize,WindowStartupLocation=WindowStartupLocation.CenterOwner};
  var panel=new StackPanel{Margin=new Thickness(22)};dialog.Content=panel;
  panel.Children.Add(new TextBlock{Text="Symbol name",FontWeight=FontWeights.SemiBold});
  var name=new TextBox{Text=artwork==null?"":Path.GetFileNameWithoutExtension(artwork.p),MaxLength=80,Margin=new Thickness(0,5,0,15)};panel.Children.Add(name);
- panel.Children.Add(new TextBlock{Text="Library   /   Choose one or type a new name",FontWeight=FontWeights.SemiBold});
+ panel.Children.Add(new TextBlock{Text="Choose a library or enter a new name",FontWeight=FontWeights.SemiBold});
  string last=read("lastSymbolLibrary").FirstOrDefault();
  var pick=new ComboBox{ItemsSource=choices,IsEditable=true,IsTextSearchEnabled=false,Padding=new Thickness(7),Margin=new Thickness(0,5,0,8)};
  pick.Text=choices.FirstOrDefault(c=>string.Equals(c,last,StringComparison.OrdinalIgnoreCase))??choices[0];
@@ -34,8 +34,8 @@ partial class Library {
  if(LocalPack(current))pick.Text=Path.GetFileNameWithoutExtension(current.p);
  else if(category==4&&FilterName()==Mine)pick.Text=Mine;
  panel.Children.Add(pick);
- var hint=new TextBlock{Foreground=Paint("#43566A"),TextWrapping=TextWrapping.Wrap};panel.Children.Add(hint);
- var button=new Button{IsDefault=true,Background=Paint("#73E0BE"),Margin=new Thickness(8,0,0,0)};
+ var hint=new TextBlock{Foreground=ThemeBrush("Muted"),TextWrapping=TextWrapping.Wrap};panel.Children.Add(hint);
+ var button=Primary(new Button{IsDefault=true,Margin=new Thickness(8,0,0,0)});
  Action update=()=>{
  string n=pick.Text.Trim();
  bool valid=n.Length>0&&n.Length<=65&&n.IndexOfAny(Path.GetInvalidFileNameChars())<0&&!n.EndsWith(".")&&!n.EndsWith(".ai",StringComparison.OrdinalIgnoreCase)&&!string.Equals(n,"My Signs",StringComparison.OrdinalIgnoreCase);
@@ -95,7 +95,7 @@ partial class Library {
  Draw(Math.Max(0,pos)/24);Select(match);
  MessageBox.Show(w,"Saved "+request[0]+" to "+request[1]+".\n\n"+dest+"\n\nReopen the library in Illustrator if it was already loaded.","DeSignForge");
  }catch(Exception ex){MessageBox.Show(w,(saved==null?"":"Saved to "+saved+". Preview refresh failed. Do not save twice.\n")+ex.Message,"DeSignForge");}
- finally{btn.Content=original;btn.IsEnabled=true;sending=false;if(category==4)PackState(lastCount);}
+ finally{btn.Content=original;btn.IsEnabled=true;sending=false;if(category==4)PackState();}
  }
  async void RunProofPress(){
   if(sending){Say("Feedback","Wait for the current transfer.");return;}

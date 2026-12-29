@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
@@ -31,8 +32,8 @@ partial class Library{
  if(mode==0)foreach(var a in y.Skip(1).Take(y.Count-2)){holes.Add(new Point(-I,a));holes.Add(new Point(W+I,a));}}
  if(file!="None"){
  Edge(W,0);Edge(W,2);if(repeat==0){Edge(H,1);Edge(H,3);}}
- label="Outer size   "+Num(W+2*B)+" × "+Num(H+2*B)+" in     /     1:"+scale+"\n"+holes.Count+" marks     •     "+tiles.Count+" logos\n";
- if(mode<2)label+="Horizontal   "+Gaps(x)+(mode==0?"     Vertical   "+Gaps(y):"");
+ label=holes.Count+" grommet marks    "+tiles.Count+" logos";
+ if(mode<2)label+="\nHorizontal gap "+Gaps(x)+(mode==0?"    Vertical gap "+Gaps(y):"");
  var list=new List<string>{"SF4",string.Join(" ",new[]{W,H,B,D,T,scale,crop?1:0,tint,ink}.Select(Num)),file};
  list.AddRange(holes.Select(p=>"M "+Num(p.X)+" "+Num(p.Y)));
  list.AddRange(tiles.Select(t=>"L "+string.Join(" ",t.Select(Num))));rows=list.ToArray();
@@ -41,7 +42,7 @@ partial class Library{
  double span=len-2*I;int n=(int)Math.Ceiling(span/S-1e-10);n=Math.Max(1,n);
  var a=new List<double>{I};for(int j=1;j<n;j++)a.Add(I+j*(exact?S:span/n));a.Add(len-I);
  if(a.Last()-a[a.Count-2]<=D)throw new Exception("Last gap too short. Choose even spacing.");return a;}
- string Gaps(List<double> a){double last=a.Last()-a[a.Count-2],first=a[1]-a[0];return first.ToString("0.##")+"″"+(Math.Abs(first-last)>.00001?" / last "+last.ToString("0.##")+"″":"");}
+ string Gaps(List<double> a){double last=a.Last()-a[a.Count-2],first=a[1]-a[0];return first.ToString("0.##")+"″"+(Math.Abs(first-last)>.00001?", last "+last.ToString("0.##")+"″":"");}
  void Edge(double len,int side){
  bool horizontal=side%2==0;
  var cuts=new List<double>{0};
@@ -68,55 +69,174 @@ partial class Library{
  }
  void Banner(){OpenPlan(null);}
  void CheckBanner(string prefix){OpenPlan(prefix);}
- // Preserve the RC3 field positions. The trailing version distinguishes a newly
- // chosen 0.125-inch mark from the old default during the one-time migration.
- const string BannerSettingsVersion="2";
+ // Only migrate the exact default serialized by each earlier release. Keep the
+ // field order, user overrides and the last linked file across upgrades.
+ const string BannerSettingsVersion="3";
  static string[] BannerSettings(string[] saved){
- var values=new[]{"96","36","1","24","0.5","0.75","12","0.65","0","0","0","0","","0","0","0",BannerSettingsVersion};
- Array.Copy(saved,values,Math.Min(saved.Length,values.Length));
- if(saved.Length<values.Length&&values[5]=="0.125")values[5]="0.75";
- return values;
+    var values=new[]{"96","36","1","24","0.5","0.25","12","0.65","0","0","0","0","","0","0","0",BannerSettingsVersion};
+    Array.Copy(saved,values,Math.Min(saved.Length,values.Length));
+    if((saved.Length<values.Length && values[5]=="0.125") ||
+       (values[16]=="2" && values[5]=="0.75"))values[5]="0.25";
+    values[16]=BannerSettingsVersion;
+    return values;
  }
+
+ static void BannerSection(StackPanel parent,string label){
+    bool first=parent.Children.Count==0;
+    if(!first)parent.Children.Add(new Border{Height=1,Background=ThemeBrush("Line"),Margin=new Thickness(0,10,0,12)});
+    var heading=new DockPanel{Margin=new Thickness(0,0,0,9)};
+    var unit=new TextBlock{Text="Inches",Foreground=ThemeBrush("Muted"),FontSize=12,VerticalAlignment=VerticalAlignment.Center};
+    if(first){DockPanel.SetDock(unit,Dock.Right);heading.Children.Add(unit);}
+    heading.Children.Add(new TextBlock{Text=label,FontSize=16,FontWeight=FontWeights.SemiBold});
+    parent.Children.Add(heading);
+ }
+
  void OpenPlan(string test){
- var win=new Window{Title="DeSignForge   /   Banner setup",Owner=w,Width=886,Height=708,Background=Paint("#F1F5F7"),FontSize=14,WindowStartupLocation=WindowStartupLocation.CenterOwner,ResizeMode=ResizeMode.NoResize};
- var outer=new ScrollViewer{Background=Paint("#F1F5F7"),VerticalScrollBarVisibility=ScrollBarVisibility.Auto};win.Content=outer;
- var box=new StackPanel{Orientation=Orientation.Horizontal,Margin=new Thickness(18)};outer.Content=box;
- var fields=new StackPanel{Width=277};box.Children.Add(fields);
- var right=new StackPanel{Width=510,Margin=new Thickness(26,0,0,0)};box.Children.Add(right);
- Action<StackPanel,string> title=(bar,str)=>bar.Children.Add(new TextBlock{Text=str,FontSize=18,FontWeight=FontWeights.SemiBold,Margin=new Thickness(0,5,0,9)});
- title(fields,"Finished size  /  inches");
- var old=BannerSettings(test==null?read("banner-settings"):new string[0]);
- var inputs=new List<TextBox>();var labels=new[]{"Width","Height","Bleed per edge","Spacing","Hem offset","Mark size","Target pitch","Max height"};
- for(int j=0;j<8;j+=2){
- if(j==2)title(fields,"Bleed & grommets");if(j==6)title(fields,"Logo repeat");
- var row=new StackPanel{Orientation=Orientation.Horizontal};fields.Children.Add(row);
- for(int k=j;k<j+2;k++){var cell=new StackPanel{Width=130,Margin=new Thickness(0,0,8,8)};row.Children.Add(cell);
- cell.Children.Add(new TextBlock{Text=labels[k],FontSize=12});var tb=new TextBox{Padding=new Thickness(6),Text=old[k]};inputs.Add(tb);cell.Children.Add(tb);}}
- Func<string[],int,ComboBox> combo=(arr,k)=>{int n;int.TryParse(old[k],out n);var cb=new ComboBox{ItemsSource=arr,SelectedIndex=Math.Max(0,Math.Min(arr.Length-1,n)),Padding=new Thickness(6),Margin=new Thickness(0,0,8,6)};fields.Children.Add(cb);return cb;};
- var marks=combo(new[]{"Marks • all edges","Marks • top and bottom","Marks • corners only","No marks"},8);
- var style=combo(new[]{"Crop cross • open center","Solid dot"},13);
- var markColor=combo(new[]{"Grommet marks • black","Grommet marks • white","Grommet marks • black with white outline"},15);
- var spacing=combo(new[]{"Even gaps up to spacing","Exact spacing + last gap"},9);
- var sides=combo(new[]{"Logos • all edges","Logos • top and bottom"},10);
- var source=combo(new[]{"Selected Illustrator logo","Linked logo file","No logos"},11);
- var tint=combo(new[]{"Original logo","Solid white","Solid black","White rounded backing"},14);
- string path=old[12];var browse=new Button{Content="Choose logo file…",Height=31,Margin=new Thickness(0,0,8,0)};fields.Children.Add(browse);
- title(right,"Banner preview");var canvas=new Canvas{Width=510,Height=280,Background=Paint("#DFE8EE")};right.Children.Add(canvas);
- right.Children.Add(new TextBlock{Text="Green bars show logo positions. Marks are enlarged. Hem offset is measured outward from the finished edge.",TextWrapping=TextWrapping.Wrap,FontSize=12,Margin=new Thickness(0,6,0,8)});
- var summary=new TextBlock{FontWeight=FontWeights.SemiBold,Height=72,TextWrapping=TextWrapping.Wrap};right.Children.Add(summary);
- var go=new Button{Content="Create banner in Illustrator",Height=42,Background=Paint("#007561"),Foreground=Brushes.White,FontWeight=FontWeights.Bold};right.Children.Add(go);
- var saveOnly=new Button{Content="Save setup for Illustrator panel",Margin=new Thickness(0,6,0,0)};right.Children.Add(saveOnly);
- var note=new TextBlock{Margin=new Thickness(0,10,0,0),TextWrapping=TextWrapping.Wrap};right.Children.Add(note);
- Plan current=null;
- Action update=()=>{try{
- browse.IsEnabled=source.SelectedIndex==1;
- browse.Content=path==""?"Choose logo file…":System.IO.Path.GetFileName(path);browse.ToolTip=path;
- string logo=source.SelectedIndex==0?"Selection":source.SelectedIndex==2?"None":path;
- var v=inputs.Select(t=>double.Parse(t.Text.Trim().Replace(',','.'),NumberStyles.AllowDecimalPoint,CultureInfo.InvariantCulture)).ToArray();
- tint.IsEnabled=source.SelectedIndex!=2;if(source.SelectedIndex==1&&(tint.SelectedIndex==1||tint.SelectedIndex==2))throw new Exception("Select Illustrator vector artwork for solid colors. Linked files support Original or White rounded backing.");current=new Plan(v,marks.SelectedIndex,sides.SelectedIndex,spacing.SelectedIndex==1,logo,style.SelectedIndex==0,tint.IsEnabled?tint.SelectedIndex:0,markColor.SelectedIndex);ShowPlan(canvas,current);summary.Text=current.label;
- saveOnly.IsEnabled=go.IsEnabled=source.SelectedIndex!=1||File.Exists(path);
- note.Text=!go.IsEnabled?(path==""?"Choose a logo file.":"Linked logo unavailable. Reconnect the drive or choose a replacement."):(current.scale==10?"Scaled 1:10. Output at 1000%. ":"")+"White is paper white (CMYK 0), not white ink. Check contrast and do not add a second bleed.";
- }catch(Exception ex){canvas.Children.Clear();summary.Text=ex is FormatException?"Enter decimal inches.":ex.Message;saveOnly.IsEnabled=go.IsEnabled=false;}};
+    var area=SystemParameters.WorkArea;
+    var win=new Window{
+        Title="Banner setup — DeSignForge",Owner=w,MinWidth=750,MinHeight=460,
+        Width=Math.Min(976,area.Width),Height=Math.Min(730,area.Height),
+        WindowStartupLocation=WindowStartupLocation.CenterOwner
+    };
+    var outer=new Grid{Background=ThemeBrush("Workspace")};
+    win.Content=outer;
+    outer.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(372)});
+    outer.ColumnDefinitions.Add(new ColumnDefinition());
+    var fields=new StackPanel{Margin=new Thickness(20,16,20,12)};
+    var form=new ScrollViewer{Content=fields,Background=ThemeBrush("Surface"),VerticalScrollBarVisibility=ScrollBarVisibility.Auto};
+    outer.Children.Add(new Border{Child=form,BorderBrush=ThemeBrush("Line"),BorderThickness=new Thickness(0,0,1,0)});
+
+    var old=BannerSettings(test==null?read("banner-settings"):new string[0]);
+    var inputs=new List<TextBox>();
+    Action<string[]> numbers=names=>{
+        var row=new UniformGrid{Rows=1,Columns=names.Length,Margin=new Thickness(-4,0,-4,0)};
+        fields.Children.Add(row);
+        foreach(string name in names){
+            var cell=new StackPanel{Margin=new Thickness(4,0,4,6)};
+            var input=new TextBox{Text=old[inputs.Count],Padding=new Thickness(7,5,7,5)};
+            System.Windows.Automation.AutomationProperties.SetName(input,name+" in inches");
+            cell.Children.Add(new TextBlock{Text=name,FontSize=12,Foreground=ThemeBrush("Muted"),Margin=new Thickness(0,0,0,3)});
+            cell.Children.Add(input);
+            row.Children.Add(cell);
+            inputs.Add(input);
+        }
+    };
+    Func<string,int,string[],ComboBox> combo=(name,k,options)=>{
+        int n;
+        int.TryParse(old[k],out n);
+        var cb=new ComboBox{
+            ItemsSource=options,SelectedIndex=Math.Max(0,Math.Min(options.Length-1,n)),
+            Margin=new Thickness(0,0,0,6),ToolTip=name
+        };
+        System.Windows.Automation.AutomationProperties.SetName(cb,name);
+        fields.Children.Add(cb);
+        return cb;
+    };
+
+    BannerSection(fields,"Finished size");
+    numbers(new[]{"Width","Height","Bleed per edge"});
+    BannerSection(fields,"Grommet marks");
+    var marks=combo("Edges with grommets",8,new[]{"All edges","Top and bottom","Corners only","No marks"});
+    numbers(new[]{"Spacing","Hem offset","Mark size"});
+    inputs[3].ToolTip="Maximum gap in even mode, or center-to-center distance in exact mode.";
+    inputs[4].ToolTip="Distance from the finished edge outward to the center of the mark.";
+    inputs[5].ToolTip="Cross width or dot diameter, excluding the white outline. Standard crosses print with a 1 pt stroke.";
+    var spacing=combo("Grommet spacing",9,new[]{"Even spacing up to the limit","Exact spacing with a shorter final gap"});
+    var style=combo("Mark shape",13,new[]{"Cross with open center","Solid dot"});
+    var markColor=combo("Mark color",15,new[]{"Black","White","Black with white outline"});
+
+    BannerSection(fields,"Bleed logos");
+    var source=combo("Logo source",11,new[]{"Selected Illustrator logo","Linked logo file","No logos"});
+    string path=old[12];
+    var fileName=new TextBlock{TextTrimming=TextTrimming.CharacterEllipsis,TextWrapping=TextWrapping.NoWrap,TextAlignment=TextAlignment.Center};
+    var browse=new Button{Content=fileName,HorizontalContentAlignment=HorizontalAlignment.Stretch,Margin=new Thickness(0,0,0,6)};
+    System.Windows.Automation.AutomationProperties.SetName(browse,"Choose logo file");
+    fields.Children.Add(browse);
+    numbers(new[]{"Target spacing","Max height"});
+    var sides=combo("Edges with logos",10,new[]{"All edges","Top and bottom"});
+    var tint=combo("Logo appearance",14,new[]{"Original colors","Solid white","Solid black","White rounded backing"});
+
+    // Keep the create and save controls in reach while the form scrolls.
+    var right=new DockPanel{Margin=new Thickness(22,18,22,20)};
+    Grid.SetColumn(right,1);
+    outer.Children.Add(right);
+    var actions=new StackPanel{Margin=new Thickness(0,10,0,0)};
+    DockPanel.SetDock(actions,Dock.Bottom);
+    right.Children.Add(actions);
+    var note=new TextBlock{TextWrapping=TextWrapping.Wrap,Foreground=ThemeBrush("Muted")};
+    actions.Children.Add(new ScrollViewer{
+        Content=note,MaxHeight=88,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,Margin=new Thickness(0,0,0,12)
+    });
+    var go=new Button{Content="Create banner in Illustrator",MinHeight=40};
+    Primary(go);
+    actions.Children.Add(go);
+    var saveOnly=new Button{Content="Save setup for Illustrator panel",Margin=new Thickness(0,7,0,0),MinHeight=34};
+    actions.Children.Add(saveOnly);
+
+    var preview=new StackPanel();
+    right.Children.Add(new ScrollViewer{Content=preview,VerticalScrollBarVisibility=ScrollBarVisibility.Auto});
+    var heading=new DockPanel{Margin=new Thickness(0,0,0,12)};
+    var scaleLabel=new TextBlock{Foreground=ThemeBrush("Muted"),VerticalAlignment=VerticalAlignment.Center};
+    DockPanel.SetDock(scaleLabel,Dock.Right);
+    heading.Children.Add(scaleLabel);
+    heading.Children.Add(new TextBlock{Text="Banner preview",FontWeight=FontWeights.SemiBold,FontSize=19});
+    preview.Children.Add(heading);
+    var canvas=new Canvas{Width=510,Height=280};
+    var view=new Viewbox{Child=canvas,Stretch=Stretch.Uniform,MaxHeight=400};
+    var frame=new Border{Child=view,Background=ThemeBrush("Canvas"),BorderBrush=ThemeBrush("Line"),
+        BorderThickness=new Thickness(1),CornerRadius=new CornerRadius(5)};
+    var legend=new TextBlock{FontSize=12,TextWrapping=TextWrapping.Wrap,Foreground=ThemeBrush("Muted"),Margin=new Thickness(0,7,0,0)};
+    var size=new TextBlock{FontWeight=FontWeights.SemiBold,FontSize=16,Margin=new Thickness(0,18,0,4),TextWrapping=TextWrapping.Wrap};
+    var summary=new TextBlock{TextWrapping=TextWrapping.Wrap,LineHeight=22};
+    preview.Children.Add(frame);
+    preview.Children.Add(legend);
+    preview.Children.Add(size);
+    preview.Children.Add(summary);
+
+    Plan current=null;
+    Action update=()=>{
+        bool linked=source.SelectedIndex==1, hasLogos=source.SelectedIndex!=2;
+        browse.Visibility=linked?Visibility.Visible:Visibility.Collapsed;
+        browse.IsEnabled=linked;
+        fileName.Text="Choose logo file…";
+        if(linked&&path!=""){
+            try{fileName.Text=System.IO.Path.GetFileName(path);}
+            catch(ArgumentException){fileName.Text="Choose a replacement logo…";}
+        }
+        browse.ToolTip=path==""?"Choose a linked logo file":path;
+        spacing.IsEnabled=marks.SelectedIndex<2;
+        style.IsEnabled=markColor.IsEnabled=marks.SelectedIndex!=3;
+        tint.IsEnabled=sides.IsEnabled=hasLogos;
+        try{
+            string logo=source.SelectedIndex==0?"Selection":hasLogos?path:"None";
+            var v=inputs.Select(t=>double.Parse(t.Text.Trim().Replace(',','.'),NumberStyles.AllowDecimalPoint,CultureInfo.InvariantCulture)).ToArray();
+            if(linked&&(tint.SelectedIndex==1||tint.SelectedIndex==2))
+                throw new Exception("Linked logos can use original colors or a white backing. Select vector art in Illustrator for solid colors.");
+            current=new Plan(v,marks.SelectedIndex,sides.SelectedIndex,spacing.SelectedIndex==1,logo,style.SelectedIndex==0,
+                hasLogos?tint.SelectedIndex:0,markColor.SelectedIndex);
+            ShowPlan(canvas,current);
+            scaleLabel.Text="Scale 1:"+current.scale;
+            legend.Text=(current.tiles.Count>0?"Green bars show logo positions. ":"")+(current.holes.Count>0?"Marks are enlarged.":"");
+            size.Text=Num(current.W+2*current.B)+" × "+Num(current.H+2*current.B)+" in with bleed";
+            summary.Text=current.label;
+            if(current.holes.Count>0&&current.crop)
+                summary.Text+="\nCross stroke at print size   "+Num(Math.Min(1,current.D*72*.12))+" pt";
+            saveOnly.IsEnabled=go.IsEnabled=!linked||File.Exists(path);
+            note.Foreground=ThemeBrush(go.IsEnabled?"Muted":"Danger");
+            if(!go.IsEnabled)note.Text=path==""?"Choose a logo file.":"Logo file unavailable. Reconnect the drive or choose another file.";
+            else{
+                bool white=(current.holes.Count>0&&current.markColor!=0)||(hasLogos&&(tint.SelectedIndex==1||tint.SelectedIndex==3));
+                note.Text=(current.scale==10?"Print at 1000%. ":"")+"Bleed is included. Do not add bleed on export."+
+                    (white?" White areas use zero CMYK.":"");
+            }
+        }catch(Exception ex){
+            canvas.Children.Clear();
+            scaleLabel.Text=legend.Text=size.Text=summary.Text="";
+            note.Foreground=ThemeBrush("Danger");
+            note.Text=ex is FormatException?"Enter each measurement in decimal inches.":ex.Message;
+            saveOnly.IsEnabled=go.IsEnabled=false;
+        }
+    };
  foreach(var t in inputs)t.TextChanged+=(s,e)=>update();foreach(var cb in new[]{marks,spacing,sides,source,style,tint,markColor})cb.SelectionChanged+=(s,e)=>update();
  // A link choice is independent of Send. Do not save unfinished dimensions or
  // change the plan Illustrator reads until the user actually sends a setup.
@@ -159,12 +279,16 @@ partial class Library{
  };
 
  update();if(test==null){win.ShowDialog();return;}
- File.WriteAllLines(test+".plan",current.rows);if(current.holes.Count!=12||current.tiles.Count<1||current.D!=.75)throw new Exception("Default layout");
+ File.WriteAllLines(test+".plan",current.rows);if(current.holes.Count!=12||current.tiles.Count<1||current.D!=.25)throw new Exception("Default layout");
  var legacy=old.Take(16).ToArray();legacy[5]="0.125";legacy[12]="legacy-logo.ai";
  var migrated=BannerSettings(legacy);
- if(migrated[5]!="0.75"||migrated[12]!=legacy[12])throw new Exception("Legacy banner settings");
- legacy[5]="0.25";migrated[5]="0.125";
- if(BannerSettings(legacy)[5]!="0.25"||BannerSettings(migrated)[5]!="0.125")throw new Exception("Custom mark size");
+ if(migrated[5]!="0.25"||migrated[12]!=legacy[12])throw new Exception("Legacy banner settings");
+ var previous=old.ToArray();previous[16]="2";previous[5]="0.75";previous[12]="previous-logo.ai";
+ migrated=BannerSettings(previous);
+ if(migrated[5]!="0.25"||migrated[16]!=BannerSettingsVersion||migrated[12]!=previous[12])throw new Exception("RC5 banner settings");
+ legacy[5]="0.375";previous[5]="0.125";migrated[5]="0.75";
+ if(BannerSettings(legacy)[5]!="0.375"||BannerSettings(previous)[5]!="0.125"||BannerSettings(migrated)[5]!="0.75")
+    throw new Exception("Custom mark size");
  source.SelectedIndex=1;inputs[0].Text="";
  link(System.IO.Path.GetFullPath(test+".png"));
  var reopened=BannerSettings(File.ReadAllLines(test+".settings"));
@@ -178,7 +302,7 @@ partial class Library{
  path=test+".missing";update();
  if(go.IsEnabled)throw new Exception("Unavailable linked logo");
  source.SelectedIndex=2;
- marks.SelectedIndex=3;inputs[4].Text="0.25";
+ marks.SelectedIndex=3;inputs[4].Text="0.1";
  if(!go.IsEnabled||current.holes.Count!=0)throw new Exception("No marks should ignore the mark footprint");
  marks.SelectedIndex=0;inputs[4].Text="0.5";
  for(int color=0;color<3;color++)for(int shape=0;shape<2;shape++){

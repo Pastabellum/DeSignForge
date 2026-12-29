@@ -7,10 +7,10 @@ import xml.etree.ElementTree as ET
 
 ROOT=Path(__file__).resolve().parent
 PANEL='com.designforge.proof'
-VERSION='1.0 RC5'
-PANEL_VERSION='0.9.12'
+VERSION='1.0 RC6'
+PANEL_VERSION='0.9.13'
 PROOF_VERSION='0.3.2'
-CHROME_VERSION='1.4.5'
+CHROME_VERSION='1.4.6'
 MARK='DeSignForge Studio managed installation'
 def hashfile(p):
     return hashlib.sha256(p.read_bytes()).hexdigest()
@@ -23,8 +23,8 @@ def compile_app(stage):
     net=Path(os.environ['SystemRoot'])/'Microsoft.NET/Framework64/v4.0.30319'
     compiler=net/'csc.exe'
     if not compiler.is_file():raise RuntimeError('Windows .NET Framework 4.8 compiler unavailable. Install only the panel or ask IT.')
-    sources=['Library.cs','Transfer.cs','Banner.cs','Split.cs','Updates.cs']
-    inputs={name:stage/'Source'/name for name in sources+['Library.xaml','Split.xaml']}
+    sources=['Library.cs','Transfer.cs','Banner.cs','Split.cs','Updates.cs','Appearance.cs']
+    inputs={name:stage/'Source'/name for name in sources+['Library.xaml','Split.xaml','Themes.xaml']}
     inputs.update({'DeSignForge.ico':stage/'DeSignForge.ico','Index.jsx':stage/'Index Library.jsx','Transfer.jsx':stage/'Apply Preset.jsx'})
     missing=[str(p) for p in inputs.values() if not p.is_file() or not p.stat().st_size]
     if missing:raise RuntimeError('Missing build inputs. Extract the complete release.\n'+'\n'.join(missing))

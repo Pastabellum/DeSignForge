@@ -140,36 +140,68 @@ function bridge(){
 }
 const box=document.createElement('section');
 box.id='dsf-start-job';
-box.style.cssText='position:fixed;right:16px;bottom:16px;z-index:2147483646;background:white;color:#183348;border-radius:8px;box-shadow:0 3px 16px #0003;font:13px/1.5 Arial;max-width:395px;max-height:75vh;overflow:auto;padding:10px;white-space:pre-line';
+const styles=document.createElement('style');
+styles.textContent=`
+ #dsf-start-job{position:fixed;right:16px;bottom:16px;z-index:2147483646;background:white;color:#1b1b1f;border:1px solid #dadadf;border-radius:8px;
+   box-shadow:0 4px 18px #19191c24;font:14px/1.45 "Segoe UI",Arial,sans-serif;max-width:min(405px,100vw - 32px);max-height:78vh;overflow:auto;
+   overscroll-behavior:contain;padding:8px;white-space:pre-line;text-align:left;overflow-wrap:anywhere;box-sizing:border-box}
+ #dsf-start-job button{background:#ededf0;color:#19191c;padding:8px 12px;border:0;border-radius:4px;cursor:pointer;margin:3px;font:bold 13px Arial}
+ #dsf-start-job button.primary{background:#c51e24;color:white}
+ #dsf-start-job button:hover{filter:brightness(.93)}
+ #dsf-start-job :focus-visible{outline:2px solid #a7151c;outline-offset:1px}
+ #dsf-start-job>div{margin:5px 3px 9px}
+ #dsf-start-job.editing{width:405px;padding:12px}
+ #dsf-start-job>b{display:block;font-size:16px;font-weight:600;color:white;background:#19191c;padding:12px 15px;margin:-12px -12px 14px}
+ #dsf-start-job input:not([type=file]){box-sizing:border-box;min-width:0;width:100%;padding:7px;border:1px solid #b9b9c1;margin:0;background:white;color:#1b1b1f;
+   font:14px/1.35 "Segoe UI",Arial,sans-serif;border-radius:4px}
+ #dsf-start-job .job-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:16px}
+ #dsf-start-job .job-item{display:grid;grid-template-columns:22px minmax(0,1fr) 58px 58px 32px;align-items:center;gap:6px;margin:8px 0}
+ #dsf-start-job .job-item>span{color:#5d5e67;font-size:12px}
+ #dsf-start-job .job-item>input:first-child{grid-column:2}
+ #dsf-start-job .job-item>button{margin:0;background:transparent;font-weight:400;padding:4px 0;font-size:19px}
+ #dsf-start-job .job-item>button:hover{background:#fdeeee;color:#a7151c}
+ #dsf-start-job .job-item>div{grid-column:2/-1;font-size:13px;color:#774012}
+ @media(max-width:410px){
+  #dsf-start-job .job-item{grid-template-columns:22px minmax(0,1fr) minmax(0,1fr) 32px}
+  #dsf-start-job .job-item>input[placeholder=Product]{grid-column:2/4}
+  #dsf-start-job .job-item>input[placeholder=W]{grid-column:2}
+  #dsf-start-job .job-item>button{grid-column:4;grid-row:1}
+ }
+`;
+document.body.append(styles);
 document.body.append(box);
 function node(tag,t,parent=box){
  const el=document.createElement(tag);el.textContent=t;parent.append(el);return el;
 }
 function button(t,fn,parent=box){
- const b=node('button',t,parent);b.type='button';b.style.cssText='background:#155876;color:white;padding:8px 12px;border:0;border-radius:4px;cursor:pointer;margin:3px;font:bold 13px Arial';
+ const b=node('button',t,parent);b.type='button';
+ if(t==='Start Job'||t==='Sync files')b.className='primary';
  b.onclick=e=>{if(e.isTrusted)fn()};return b;
 }
 function reset(){
- box.replaceChildren();
+ box.className='';box.replaceChildren();
  button('Start Job',()=>run());button('Setup…',()=>edit());
 }
 function edit(){
  try{
  const j=order(document);
- box.replaceChildren();
+ box.className='editing';box.replaceChildren();
  node('b','DeSignForge  •  '+j.number);
- function input(v,ph,width,parent=box){
-  const a=node('input','',parent);a.value=v;a.placeholder=ph;a.title=ph;a.style.cssText='width:'+width+'px;margin:3px;padding:5px;color:#123;background:white;border:1px solid #aaa';return a;
+ function input(v,ph,parent){
+  const a=node('input','',parent);a.value=v;a.placeholder=ph;a.title=ph;
+  a.setAttribute('aria-label',ph==='W'?'Width in inches':ph==='H'?'Height in inches':ph);
+  return a;
  }
  node('div','Customer folder  /  artwork name');
- const customer=input(j.company,'Customer',155),name=input(j.company,'Artwork name',155);
+ const fields=node('div','');fields.className='job-fields';
+ const customer=input(j.company,'Customer',fields),name=input(j.company,'Artwork name',fields);
  node('div',(j.estimate?'Design Needed':'In Design')+' products  •  width × height in inches');
  const list=node('div','');
  function add(p){
-  const row=node('div','',list);row.product=p;
+  const row=node('div','',list);row.product=p;row.className='job-item';
   if(p.index)node('span','#'+p.index+' ',row);
-  input(p.title,'Product',130,row);input(p.w,'W',48,row);input(p.h,'H',48,row);
-  button('×',()=>row.remove(),row);
+  input(p.title,'Product',row);input(p.w,'W',row);input(p.h,'H',row);
+  button('×',()=>row.remove(),row).title='Remove product';
   if(p.review)node('div',p.review,row);
  }
  products(document,j).forEach(add);
@@ -197,7 +229,7 @@ async function run(opts,manual){
  const j=order(document);
  job=opts||{company:j.company,label:j.company,items:products(document,j)};
  if(!job.company||!job.label)return edit();
- box.replaceChildren();const log=node('div','Checking '+j.short+' • '+job.company);
+ box.className='';box.replaceChildren();const log=node('div','Checking '+j.short+' • '+job.company);
  host=bridge();const send=host.send;
  const info=await send({op:'init',company:job.company,number:j.short,label:job.label});
  const warnings=job.items.filter(p=>p.review).map(p=>p.title+' — '+p.review),counts={saved:0,skipped:0};

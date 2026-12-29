@@ -1,4 +1,13 @@
 (()=>{
+ // Style only DeSignForge controls. Keep the surrounding CoreBridge page intact.
+ const styles=document.createElement('style');
+ styles.textContent=`
+  #pp-copy:hover {filter:brightness(.89)}
+  #pp-copy:focus-visible,#dsf-refresh button:focus-visible {outline:2px solid #c51e24;outline-offset:2px;box-shadow:0 0 0 2px white}
+  #dsf-refresh button {border:1px solid #72727b;padding:5px 9px;background:#363639;color:white;cursor:pointer;border-radius:4px;font:inherit}
+  #dsf-refresh button:hover {background:#48484e}
+ `;
+ document.head.append(styles);
  function mount(){
   if(document.getElementById('pp-copy'))return;
   const number=document.querySelector('[id$="lblOrderInvoiceNumber"]');
@@ -8,7 +17,7 @@
   const header=document.getElementById('divCompanyNumberWrapper')||number;
 
   const b=document.createElement('button'); b.type='button'; b.id='pp-copy';
-  b.style.cssText='background:#174588;color:white;padding:8px 13px;border:0;border-radius:4px;cursor:pointer;margin:0 6px;font:bold 13px Arial';
+  b.style.cssText='background:#c51e24;color:white;padding:8px 13px;border:0;border-radius:4px;cursor:pointer;margin:0 6px;font:bold 13px Arial';
   b.textContent='Copy Proof Data';
   if(a){
    const row=document.createElement('div');
@@ -51,7 +60,7 @@
    if(!document.getElementById('dsf-refresh')){
     const note=document.createElement('div');
     note.id='dsf-refresh';note.setAttribute('role','status');
-    note.style.cssText='position:fixed;left:16px;bottom:16px;z-index:2147483646;max-width:340px;background:#174588;color:white;padding:12px;border-radius:5px;font:14px/1.4 Arial';
+    note.style.cssText='position:fixed;left:16px;bottom:16px;z-index:2147483646;box-sizing:border-box;max-width:min(370px,100vw - 32px);display:flex;align-items:center;gap:14px;background:#19191c;color:white;padding:14px;border-radius:6px;font:14px/1.45 "Segoe UI",Arial,sans-serif;box-shadow:0 4px 20px #0002';
     note.textContent='DeSignForge is updating. Save your work, then refresh this tab to use the new tools. ';
     const dismiss=document.createElement('button');
     dismiss.type='button';dismiss.textContent='Dismiss';dismiss.onclick=()=>note.remove();

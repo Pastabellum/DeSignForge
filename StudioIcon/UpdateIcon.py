@@ -23,6 +23,9 @@ def compile_studio(root, work):
     if (src/'Updates.cs').is_file():names.append('Updates.cs')
     resources = {'Split.xaml':src/'Split.xaml','Library.xaml':src/'Library.xaml',
                  'Index.jsx':root/'Index Library.jsx','Transfer.jsx':root/'Apply Preset.jsx'}
+    if (src/'Appearance.cs').is_file():
+        names.append('Appearance.cs')
+        resources['Themes.xaml']=src/'Themes.xaml'
     for name, original in [(x,src/x) for x in names]+list(resources.items()):
         shutil.copyfile(original,work/name)
     args = [str(net/'csc.exe'),'/nologo','/target:winexe','/codepage:65001',

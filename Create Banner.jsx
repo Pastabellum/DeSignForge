@@ -45,7 +45,7 @@ function mark(x,y){
  var dx=[1,0,-1,0][i],dy=[0,1,0,-1][i];
  var inner=pass==0?Math.max(0,r*.24-offset):r*.24,outer=pass==0?r+offset:r;
  var line=g.pathItems.add();line.setEntirePath([[x+dx*inner,y+dy*inner],[x+dx*outer,y+dy*outer]]);
- line.filled=false;line.stroked=true;line.strokeColor=pass==0||ink==1?white:black;line.strokeWidth=Math.min(.6/scale,size*.12)+(pass==0?2*offset:0);line.strokeOverprint=false;line.strokeCap=StrokeCap.BUTTENDCAP;
+ line.filled=false;line.stroked=true;line.strokeColor=pass==0||ink==1?white:black;line.strokeWidth=Math.min(1/scale,size*.12)+(pass==0?2*offset:0);line.strokeOverprint=false;line.strokeCap=StrokeCap.BUTTENDCAP;
  }
 }
 

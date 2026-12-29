@@ -16,7 +16,7 @@ import urllib.request
 import uuid
 import zipfile
 
-CURRENT = 'v1.0.0-rc.5'
+CURRENT = 'v1.0.0-rc.6'
 REPO = 'Pastabellum/DeSignForge'
 API = 'https://api.github.com/repos/' + REPO + '/releases'
 DOWNLOAD = 'https://github.com/' + REPO + '/releases/download/'

@@ -7,19 +7,21 @@ const script = read('Create Banner.jsx').replace(/^#target.*\n/, '')
 const palette = JSON.parse(read('DeSignForge.jsx').match(/gen\.onClick=function\(\)\{dispatch\((.*)\);\};/)[1])
 assert.equal(script.split('try{\n var made=build(File')[0], palette.replace(/\r/g, '').split('try{return build(File')[0])
 const settings = read('Banner.cs').match(/var values=new\[\]\{(.*),BannerSettingsVersion\};/)[1]
-const [width, height, bleed, , inset, size, , logoHeight] = JSON.parse('[' + settings + ']').map(Number)
-assert.equal(size, 0.75)
+const [width, height, bleed, spacing, inset, size, , logoHeight] = JSON.parse('[' + settings + ']').map(Number)
+assert.equal(size, 0.25)
+assert.equal(spacing, 24)
+assert.equal(inset, 0.5)
 assert.ok(inset + size / 2 + 0.02 < bleed)
 assert.ok(inset - size / 2 - 0.02 > 0)
 
-function render(scale, cross, available) {
+function render(scale, cross, available, ink = 0) {
   const logo = 'C:/Shop files/Linked logo.ai'
-  const plan = ['SF4', [width, height, bleed, size, logoHeight, scale, cross, 0, 0].join(' '),
+  const plan = ['SF4', [width, height, bleed, size, logoHeight, scale, cross, 0, ink].join(' '),
     logo, 'M ' + inset + ' -' + inset, 'L 10 -0.5 0 5'].join('\r\n')
-  const marks = [], links = [], errors = []
+  const marks = [], lines = [], dots = [], links = [], errors = []
   const pathItems = {
-    ellipse(y, x, w, h) { marks.push([w, h]); return {} },
-    add() { return {setEntirePath(points) { marks.push(points[1]) }} }
+    ellipse(y, x, w, h) { marks.push([w, h]); const dot = {}; dots.push(dot); return dot },
+    add() { const path = {setEntirePath(points) { marks.push(points[1]) }}; lines.push(path); return path }
   }
   const layers = [{}]
   layers.add = () => ({
@@ -50,11 +52,23 @@ function render(scale, cross, available) {
   assert.deepEqual(links, [logo])
   const span = size * 72 / scale
   if (cross) {
-    assert.equal(marks.length, 4)
+    assert.equal(marks.length, ink === 2 ? 8 : 4)
+    for (const line of lines.slice(-4)) {
+      assert.equal(line.stroked, true)
+      assert.equal(line.strokeWidth * scale, 1, '1 pt at final size')
+    }
+    if (ink === 2) {
+      for (const back of lines.slice(0, 4)) assert.ok(Math.abs(back.strokeWidth * scale - (1 + 2 * .02 * 72)) < 1e-9)
+      marks.splice(0, 4)
+    }
     assert.ok(Math.abs(marks[0][0] - marks[2][0] - span) < 1e-9)
     assert.ok(Math.abs(marks[1][1] - marks[3][1] - span) < 1e-9)
-  } else assert.deepEqual(marks, [[span, span]])
+  } else {
+    assert.deepEqual(marks.at(-1), [span, span])
+    assert.equal(marks.length, ink === 2 ? 2 : 1)
+    assert.ok(dots.every(dot => dot.stroked === false))
+  }
 }
-for (const scale of [1, 10]) for (const cross of [0, 1]) render(scale, cross, true)
+for (const scale of [1, 10]) for (const cross of [0, 1]) for (const ink of [0, 1, 2]) render(scale, cross, true, ink)
 render(1, 1, false)
-console.log('Banner marks at full and 1:10 scale, linked file placement, unavailable link and palette parity passed')
+console.log('0.25-inch marks, 1 pt printed strokes, white outlines and dots at full and 1:10 scale, linked file placement, unavailable link and palette parity passed')

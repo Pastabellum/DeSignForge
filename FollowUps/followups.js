@@ -138,13 +138,38 @@
   }
   add(root,'style',`
     :host{display:inline-block;margin:5px 8px;font:14px/1.4 Arial;text-align:left}
-    button,input,select,textarea{font:inherit;padding:7px 10px;box-sizing:border-box;border:1px solid #b3c3cc;border-radius:5px;background:white;color:#15384c}
-    button{cursor:pointer;font-weight:bold}button.primary{background:#155876;color:white;border-color:#155876}button:disabled{opacity:.6}
-    :host > button{height:var(--dsf-button-height,auto)}
-    dialog{width:min(470px,85vw);max-height:82vh;overflow:auto;border:0;padding:20px;border-radius:10px;color:#15384c}
-    dialog::backdrop{background:#12273877}header,footer{display:flex;align-items:center;justify-content:space-between;gap:10px}
-    label,details,small{display:block;margin:10px 0}input:not([type=checkbox]),select,textarea{display:block;width:100%;margin-top:3px}
-    textarea{min-height:110px}summary{cursor:pointer;color:#155876;font-weight:bold}p{color:#93430f}p:empty{display:none}
+    button,input,select,textarea{font:inherit;padding:7px 10px;box-sizing:border-box;border:1px solid #b9b9c1;border-radius:5px;background:white;color:#1b1b1f}
+    button{cursor:pointer;font-weight:bold}
+    button:hover:not(:disabled){background:#f4f4f5}
+    button:disabled{opacity:.6;cursor:wait}
+    :host > button.primary{height:var(--dsf-button-height,auto);border-radius:4px;background:#19191c;color:white;border-color:#19191c}
+    :host > button.primary:hover{background:#363639}
+    :focus-visible{outline:2px solid #a7151c;outline-offset:2px;box-shadow:0 0 0 2px white}
+    dialog{box-sizing:border-box;width:min(540px,94vw);max-height:92vh;overflow:auto;overscroll-behavior:contain;scroll-padding-block:72px;border:0;padding:0 22px;
+      border-radius:9px;color:#1b1b1f;background:white;font:14px/1.45 "Segoe UI",Arial,sans-serif;color-scheme:light;box-shadow:0 12px 36px #0003}
+    dialog::backdrop{background:#19191c7a}
+    header,footer{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 -22px;padding:12px 22px;position:sticky;z-index:1}
+    header{top:0;background:#19191c;color:white;font-size:17px}
+    header button{background:#363639;color:white;border-color:#66666e;font-size:13px}
+    header button:hover:not(:disabled){background:#49494f}
+    footer{bottom:0;background:white;border-top:1px solid #dadadf}
+    dialog button{font-weight:600}
+    dialog button.primary{background:#c51e24;color:white;border-color:#c51e24;padding-inline:16px}
+    dialog button.primary:hover:not(:disabled){background:#ab141a}
+    label,details,small{display:block;margin:12px 0}
+    label{font-weight:600}
+    label:has(input[type=checkbox]){display:flex;align-items:center;gap:9px;font-weight:400;cursor:pointer}
+    input[type=checkbox]{order:-1;flex:none;margin:0;width:16px;height:16px;accent-color:#c51e24}
+    input:not([type=checkbox]),select,textarea{display:block;width:100%;margin-top:4px;font-weight:400;scroll-margin-block:74px}
+    textarea{min-height:136px;resize:vertical;line-height:1.5}
+    dialog>label>textarea{height:clamp(136px,100vh - 534px,246px)}
+    details{background:#f4f4f5;border-radius:5px;padding:11px 13px}
+    summary{cursor:pointer;color:#303034;font-weight:600}
+    summary:hover{color:#a7151c}
+    small{color:#5d5e67;font-size:13px}
+    p{padding:10px 12px;border-radius:5px;background:#fff5de;color:#774012}
+    p:empty{display:none}
+    p.saved{background:#e8f5ed;color:#166443}
   `);
   function button(parent,title,fn){
     const b=add(parent,'button',title);b.type='button';
@@ -153,11 +178,11 @@
       b.disabled=true;
       try{await fn(event)}catch(e){
         const msg=/invalidated|storage|chrome is not defined/i.test(String(e))?'Refresh this CoreBridge tab to reconnect.':e.message;
-        if(dialog.open)warning.textContent=msg;else alert('DeSignForge: '+msg);
+        if(dialog.open){warning.className='';warning.textContent=msg}else alert('DeSignForge: '+msg);
       }finally{b.disabled=false}
     };return b;
   }
-  const dialog=add(root,'dialog');
+  const dialog=add(root,'dialog');dialog.setAttribute('aria-label','Draft Email');
   let warning;
   const ensure=o=>{
     const current=order();
@@ -194,7 +219,7 @@
     dialog.replaceChildren();
     const top=add(dialog,'header');add(top,'b',subject);
     button(top,'Close',()=>dialog.close());
-    warning=add(dialog,'p',recipient.note);
+    warning=add(dialog,'p',recipient.note);warning.setAttribute('role','status');
     function field(parent,label,value,type='text'){
       const l=add(parent,'label',label+' ');
       const n=add(l,type==='area'?'textarea':'input');
@@ -238,7 +263,7 @@
       }
       await chrome.storage.local.set({[personalKey]:next,[mailboxKey]:email.value.trim()});
     }
-    button(prefs,'Save settings',async()=>{await save();prefs.open=false;warning.textContent='Settings saved.'});
+    button(prefs,'Save settings',async()=>{await save();prefs.open=false;warning.className='saved';warning.textContent='Settings saved.'});
     add(dialog,'small','Verify the sender and attach any proof in Gmail. Nothing sends automatically.');
     const footer=add(dialog,'footer');
     button(footer,'Cancel',()=>dialog.close());

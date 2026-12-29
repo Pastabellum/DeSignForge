@@ -1,4 +1,4 @@
-DeSignForge Studio 1.0 RC5   |   ProofPress 0.3.2   |   Windows x64 + Illustrator 2026
+DeSignForge Studio 1.0 RC6   |   ProofPress 0.3.2   |   Windows x64 + Illustrator 2026
 
 PROOFPRESS 0.3.2
 Proof rulers follow the source document. If General was already set to
@@ -45,8 +45,16 @@ Desktop backups   %LOCALAPPDATA%\DeSignForge\Backups
 Chrome backups    %LOCALAPPDATA%\DeSignForge\StartJob12-backup-*
 Panel backups     %APPDATA%\DeSignForge\Panel backups
 Panel location    %APPDATA%\Adobe\CEP\extensions\com.designforge.proof
-This release includes Illustrator panel 0.9.12 and Chrome 1.4.5.
+This release includes Illustrator panel 0.9.13 and Chrome 1.4.6.
 Verify native saves and artwork placement on one Windows workstation first.
+
+THEMES AND NAVIGATION
+Use Theme at the bottom of the sidebar. Forge matches the DeSignForge icon.
+Light, Dark and Classic are also available. Studio remembers your choice.
+The Illustrator panel remembers its own Forge, Light or Classic selection.
+Themes change the controls only. Proof colors and print files are unchanged.
+Choose a library category in the sidebar. Ctrl+F searches names and tags.
+Select an item to see its details and available actions.
 
 DESIGN ELEMENTS
 In desktop Studio choose Symbols, Textures, Brushes, Graphic Styles or
@@ -61,11 +69,11 @@ The width and height labels sit inside breaks in the dimension lines.
 When imported and selected sizes differ, verify the job and source scale.
 Use selected size x scale only when the artwork is the intended reference.
 
-COREBRIDGE 1.4.5
+COREBRIDGE 1.4.6
 Use full setup option 4. For Chrome only, run the Install.cmd beside the
 Chrome folder. Disable legacy ProofPress extensions. In chrome://extensions,
 choose Reload on DeSignForge or Developer mode > Load unpacked and select
-%LOCALAPPDATA%\DeSignForge\StartJob12\Chrome. Check 1.4.5, refresh the
+%LOCALAPPDATA%\DeSignForge\StartJob12\Chrome. Check 1.4.6, refresh the
 CoreBridge tabs and copy a fresh product. Verify sizes marked estimated.
 
 QUICK PROOF
@@ -137,8 +145,8 @@ The example is 1:12. Expect a 96 x 48 inch face, 32 square feet, Allen and Ruby.
 See the ProofPress folder for CoreBridge and batch instructions.
 
 PANEL SPLITTER
-1. Use a final print PDF. Drop it into the splitter or click Open print PDF.
-   Choose the page. Export processes only that page. Signed, annotated,
+1. Use a final print PDF. Drop it into the splitter or press Ctrl+O.
+   You can also click Open print PDF. Choose the page. Export processes only that page. Signed, annotated,
    encrypted and interactive files need a separate plain print export.
 2. Enter the actual usable roll width after margins. Enter scale 1 for
    full size or 10 for a 1:10 design. Scale resets to 1 at launch.
@@ -239,11 +247,15 @@ BANNER SETUP
    Spacing is the maximum center-to-center distance in even mode. Exact
    spacing starts from the left and top and leaves a final remainder gap.
    Hem offset is measured outward from the finished edge.
-   Default marks are open crosses 0.75 in across, centered 0.5 in OUTSIDE
+   Default marks are open crosses 0.25 in across, centered 0.5 in OUTSIDE
    the finished edge. Solid dots are optional. Corner centers are on the top
    and bottom hems. Mark size is the total cross span or dot diameter.
-   An old saved 0.125 default becomes 0.75 once. You can set it back and
-   save if that size was intentional. Other saved sizes stay unchanged.
+   Crosses print at 1 pt (0.1 pt in 1:10 artwork). Very small custom
+   marks cap the stroke at 12% of the span to keep the center open.
+   Solid dots have no stroke. Actual hardware dimensions stay unchanged.
+   The saved 0.75 default from RC4/RC5 and the older 0.125 default migrate
+   once. Save your preferred size again to override it. Reopen Banner setup
+   and save a fresh plan to replace an existing plan sent to the panel.
 3. Set target logo spacing and maximum height. Repeats fit between marks.
    End gaps too small to hold a repeat can be skipped. Actual spacing and
    repeat count change with mark position. Green bars indicate logo positions

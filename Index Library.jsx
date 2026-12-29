@@ -74,7 +74,7 @@ function indexLibrary(req){
  var n=col.length,i,names=[],missing=0,skipped=0,report=[],brushes=[],seen={};
  var symbols=kind=="Symbols";
  if(symbols){
-  report.push("DeSignForge 1.0 RC5   /   "+decodeURI(src.name),"Illustrator "+app.version,"Symbol collection entries: "+n);
+  report.push("DeSignForge 1.0 RC6   /   "+decodeURI(src.name),"Illustrator "+app.version,"Symbol collection entries: "+n);
   try{for(i=0;i<d.brushes.length;i++)brushes.push(String(d.brushes[i].name));}catch(ignoreBrush){}
   report.push("Document brushes (listed separately, never imported here): "+(brushes.join(", ")||"none reported"),"");
  }

@@ -13,7 +13,7 @@ const extension = home + '/AppData/Roaming/Adobe/CEP/extensions/DeSignForge Stud
 const plan = home + '/Documents/SignForge/banner-plan.txt'
 const banner = new vm.Script(read('Create Banner.jsx').replace(/^#target illustrator/, ''))
 const loaded = [], alerts = [], documents = []
-let saved = '', approve = false
+let saved = '', approve = false, inventory = ''
 const layers = [{}]
 layers.add = () => {
   const layer = {pathItems: {rectangle: () => ({})}}
@@ -29,7 +29,8 @@ const host = vm.createContext({
   Folder: Object.assign(name => name, {myDocuments: {fsName: home + '/Documents'}}),
   File: name => ({
     fsName: name, exists: [extension + '/CreateBanner.jsx', extension + '/ProofPress.jsx'].includes(name),
-    open: () => name === plan && !!saved, read: () => saved, close(){}
+    open: () => name === plan ? !!saved : name.endsWith('/inventory7.txt'),
+    read: () => name === plan ? saved : inventory, close(){}
   }),
   app: {documents, redraw(){}}, CMYKColor: class {}, DocumentColorSpace: {CMYK: 'CMYK'},
   confirm: () => approve, alert: message => alerts.push(message),
@@ -63,7 +64,38 @@ async function test() {
     const ready = () => page.waitForFunction(() => !document.querySelector('main').inert)
     await ready()
     const status = page.getByRole('status')
-    assert.match(await status.textContent(), /brushes and styles/i)
+    assert.equal(await status.textContent(), '')
+    assert.equal(await page.locator('details').getAttribute('open'), null)
+    assert.equal(await page.locator('#theme').inputValue(), 'forge')
+    const theme = page.getByRole('combobox', {name:'Theme'})
+    const palette = async () => page.evaluate(() => ({
+      theme: document.documentElement.dataset.theme,
+      backdrop: getComputedStyle(document.body).backgroundColor,
+      primary: getComputedStyle(document.querySelector('#proofpress')).backgroundColor,
+    }))
+    for (const [name, backdrop, primary] of [
+      ['forge', 'rgb(27, 27, 30)', 'rgb(197, 30, 36)'],
+      ['light', 'rgb(244, 244, 245)', 'rgb(197, 30, 36)'],
+      ['classic', 'rgb(20, 38, 56)', 'rgb(115, 224, 190)']
+    ]) {
+      await theme.selectOption(name)
+      await page.reload()
+      await ready()
+      assert.deepEqual(await palette(), {theme:name, backdrop, primary})
+      assert.equal(await theme.inputValue(), name)
+    }
+    await page.evaluate(() => localStorage.setItem('designforge.panel.theme', 'unrecognized'))
+    await page.reload()
+    await ready()
+    assert.equal((await palette()).theme, 'forge')
+    await page.locator('summary').press('Enter')
+    assert.match(await page.locator('#empty').innerText(), /Index a library/)
+    await page.locator('summary').press('Space')
+    assert.equal(await page.locator('#q').isVisible(), false)
+    await page.locator('#proofpress').press('Enter')
+    await ready()
+    assert.match(await status.textContent(), /Open artwork/)
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'proofpress')
     const click = async (button, message) => {
       await page.locator('#' + button).click()
       await ready()
@@ -91,13 +123,38 @@ async function test() {
     await page.evaluate(() => { window.extensionPath = 'C:/Missing panel' })
     await click('banner', /Reinstall.*CreateBanner\.jsx/)
     assert.equal(documents.length, 1)
-    await page.locator('summary').click()
-    for (const width of [170, 241, 304]) {
+    const rows = Array.from({length:13}, (_,i) => ['Brushes', 'Brush ' + i, 'C:/Ink.ai', 'C:/preview.png'].join('\t'))
+    inventory = [...rows, rows[0], rows[1].replace('Brushes', 'Symbols')].join('\n')
+    await page.setViewportSize({width:304,height:480})
+    await page.reload()
+    await ready()
+    assert.equal(await page.locator('#q').isVisible(), true)
+    assert.equal(await page.locator('#grid button').count(), 12)
+    assert.match(await page.locator('#count').innerText(), /13 items/)
+    assert.ok(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight))
+    await page.locator('#next').click()
+    assert.equal(await page.locator('#grid button').count(), 1)
+    assert.equal(await page.locator('#grid button').getAttribute('aria-label'), 'Apply Brush 12 (Brushes)')
+    await page.locator('#q').fill('nothing matched')
+    assert.match(await page.locator('#empty').innerText(), /No matches/)
+    assert.equal(await page.locator('#next').isVisible(), false)
+    await page.locator('#q').fill('ink.ai')
+    assert.equal(await page.locator('#grid button').count(), 12)
+    assert.equal(await page.locator('#prev').isDisabled(), true)
+    for (const width of [170, 224, 226, 241, 261, 304]) {
       await page.setViewportSize({width, height: 215})
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width)
     }
+    await page.addInitScript(() => Object.defineProperty(window, 'localStorage', {
+      get(){throw new Error('Storage is disabled')}
+    }))
+    await page.reload()
+    await ready()
+    await theme.selectOption('light')
+    assert.equal((await palette()).theme, 'light')
+    assert.match(await status.textContent(), /this session/)
     assert.deepEqual(errors, [])
-    console.log('Passed CEP commands, escaped and Windows paths, banner creation, cancellation and narrow layouts')
+    console.log('Passed CEP commands, escaped and Windows paths, banner creation, cancellation, three themes, disabled storage, library search, keyboard and narrow layouts')
   } finally { await browser.close() }
 }
 test().catch(e => { console.error(e); process.exitCode = 1 })

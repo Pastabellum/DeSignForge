@@ -1,4 +1,4 @@
-DeSignForge Chrome 1.4.5 | Start Job + ProofPress + Follow-Ups
+DeSignForge Chrome 1.4.6 | Start Job + ProofPress + Follow-Ups
 
 If you already installed Chrome with Studio, skip Install.cmd and continue
 with Chrome setup below. Confirm Store Gmail and your signature under
@@ -7,7 +7,7 @@ Draft Email on an order. See Follow-Ups.md for proof and email instructions.
 Windows x64, .NET Framework 4.8, Chrome, Illustrator 2026 and mounted Google Drive
 
 Studio RC5 and newer can update these files through Update everything.
-Reload once when moving to 1.4.5. Later versions check the installed files
+Reload once if upgrading from 1.4.4 or earlier. Chrome checks local files
 when you open CoreBridge or switch back to it. Refresh tabs when prompted.
 
 For a manual update, finish all transfers, close old order tabs, extract the full

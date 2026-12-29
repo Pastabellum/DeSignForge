@@ -16,7 +16,7 @@ manifest = json.loads((root/'Package.json').read_text())
 assert set(manifest)=={p.relative_to(root).as_posix() for p in root.rglob('*') if p.is_file() and p!=root/'Package.json'}
 for name,h in manifest.items():
     assert setup.hashfile(root/name)==h,name
-for file in ['Split.xaml','Library.xaml']:
+for file in ['Split.xaml','Library.xaml','Themes.xaml']:
     ET.parse(root/'Source'/file)
 assert setup.VERSION in (root/'Source/Library.xaml').read_text()
 assert setup.PROOF_VERSION in (root/'ProofPress/Illustrator/ProofPress.jsx').read_text()
@@ -26,8 +26,9 @@ for f in ['ProofPress.jsx','Wide-2027.png','Tall-2027.png','CreateBanner.jsx']:
 def compile_test(stage):
     def mock_compile(args,cwd,**kwargs):
         assert '/win32icon:DeSignForge.ico' in args and 'Updates.cs' in args
-        assert all((cwd/k).is_file() for k in ['Library.cs','Banner.cs','Split.cs','Transfer.cs','Updates.cs','DeSignForge.ico'])
-        assert len([x for x in args if x.startswith('/resource:')])==4
+        assert all((cwd/k).is_file() for k in ['Library.cs','Banner.cs','Split.cs','Transfer.cs','Updates.cs','Appearance.cs','Themes.xaml','DeSignForge.ico'])
+        assert len([x for x in args if x.startswith('/resource:')])==5
+        assert '/resource:Themes.xaml,Themes.xaml' in args and 'Appearance.cs' in args
         (cwd/'DeSignForge.exe').write_bytes(b'test')
         return setup.subprocess.CompletedProcess(args,0,b'OK')
     with patch.object(setup.subprocess,'run',mock_compile),patch.object(Path,'is_file',lambda p:p.name=='csc.exe' or p.exists()):
@@ -57,7 +58,7 @@ with TemporaryDirectory() as tmp,patch.dict(setup.os.environ,SystemRoot=tmp,LOCA
     def fixture(version,panelver):
         (studio/'.studio-install').write_text(setup.MARK+' '+version)
         (panel/'CSXS/manifest.xml').write_text('<ExtensionManifest ExtensionBundleId="'+setup.PANEL+'" ExtensionBundleVersion="'+panelver+'"/>')
-    for old,oldpanel in [('1.0 RC2','0.9.9'),('1.0 RC3','0.9.10'),('1.0 RC4','0.9.11')]:
+    for old,oldpanel in [('1.0 RC2','0.9.9'),('1.0 RC3','0.9.10'),('1.0 RC4','0.9.11'),('1.0 RC5','0.9.12')]:
         fixture(old,oldpanel)
         for build,chrome in [(fail,skip),(compile_test,fail)]:
             try:setup.setup(roaming,local,'4',build,skip,chrome,skip)
@@ -136,4 +137,4 @@ with TemporaryDirectory() as tmp,patch.dict(setup.os.environ,SystemRoot=tmp,LOCA
     try:setup.setup(roaming,local,'1',compile_test,skip,skip,skip)
     except RuntimeError as e:assert 'Unrecognized' in str(e)
     else:raise AssertionError('unmanaged path replaced')
-print('PASS: full payload, XAML, runtime parity, four install modes, version checks, RC2/RC3/RC4 upgrades, handoff, restart, busy apps, downgrade guard, backups, rollback and unmanaged installs (simulated)')
+print('PASS: full payload, XAML, runtime parity, four install modes, version checks, RC2 through RC5 upgrades, handoff, restart, busy apps, downgrade guard, backups, rollback and unmanaged installs (simulated)')

@@ -10,7 +10,7 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = 'DeSignForge-1.0-RC3'
-NAME = 'DeSignForge-1.0-RC5'
+NAME = 'DeSignForge-1.0-RC6'
 DONOR = 'e1247dc244ffcdae5807584a67b7bb2890171eaa4f9803c2a3e859efa8cf681e'
 
 def digest(data):
@@ -23,7 +23,7 @@ def check_versions(files):
                 if isinstance(node,ast.Assign) and isinstance(node.targets[0],ast.Name)
                 and isinstance(node.value,ast.Constant)}
 
-    for path in ('PDF/python.exe','Update.py','Source/Updates.cs'):
+    for path in ('PDF/python.exe','Update.py','Source/Updates.cs','Source/Appearance.cs','Source/Themes.xaml'):
         if not files.get(path):
             raise ValueError('Missing updater file: '+path)
     setup = constants('Setup.py')
@@ -56,6 +56,8 @@ def check_versions(files):
     for path in ('Setup.py','StudioIcon/UpdateIcon.py','Start Studio.cmd','Source/Build.ps1'):
         if not re.search(inputs, files[path].decode()):
             raise ValueError('Updates.cs missing from Studio compiler inputs in '+path)
+        if not all(item in files[path] for item in (b'Appearance.cs',b'Themes.xaml')):
+            raise ValueError('Missing Studio theme inputs in '+path)
 
 def assemble(base, output, refresh=False):
     if digest(base.read_bytes()) != DONOR:

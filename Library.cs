@@ -189,30 +189,27 @@ partial class Library {
  f.ItemsSource=names;f.SelectedIndex=Math.Max(0,names.IndexOf(before));f.Visibility=names.Count>1?Visibility.Visible:Visibility.Collapsed;
  setting=false;
  }
- void PackState(int count){
+ void PackState(){
  bool symbols=category==4;
  UI<StackPanel>("PackTools").Visibility=symbols?Visibility.Visible:Visibility.Collapsed;
- B("FolderShortcut").Visibility=category==2||category==7?Visibility.Visible:Visibility.Collapsed;
- B("FolderShortcut").Content=category==2?"Texture folders":"Artwork folders";
  if(!symbols)return;
  var a=ActivePack();string family=FilterName();
  B("PackReport").IsEnabled=a!=null&&File.Exists(Path.Combine(IndexDir(a),"report.txt"));
  B("SyncPack").IsEnabled=B("ExportPack").IsEnabled=a!=null;
  B("LocalCopy").Visibility=a!=null&&!LocalPack(a)?Visibility.Visible:Visibility.Collapsed;
  B("Disconnect").Visibility=a!=null&&read("linkedPacks").Contains(a.p,StringComparer.OrdinalIgnoreCase)?Visibility.Visible:Visibility.Collapsed;
- string msg=family==null?"Choose a pack to browse its symbols. New pack creates an Illustrator library.":
- a==null?"My Symbols is ready. Save a selection to create your personal library.":
- (LocalPack(a)?"Personal pack":"Library")+"   /   "+Path.GetFileName(a.p)+"   /   "+count+" shown";
+ string msg=family==null?"Select a pack to refresh or share it.":a==null?"":Path.GetFileName(a.p);
  Say("PackStatus",msg);UI<TextBlock>("PackStatus").ToolTip=a==null?null:a.p;
  }
  string EmptyHint(){
- if(Input("Query").Text.Trim().Length>0)return "No matches. Clear the search or choose a different library.";
+ if(Input("Query").Text.Trim().Length>0)return "Clear the search or try a different library.";
+ if(category==1)return "Select an asset and click Favorite to keep it here.";
  var a=ActivePack();
  if(category==4){
  if(a==null)return FilterName()==Mine?"Select a group in Illustrator, then choose Save Selection as Symbol.":"Choose a pack above to load its symbols, or create your first pack.";
  return File.Exists(Path.Combine(IndexDir(a),"items.txt"))?"No verified symbols. View the pack report or save a selection to this pack.":"Open Illustrator and use Refresh pack to load the individual symbols.";
  }
- return category==2?"Add a texture folder to browse images by folder.":category==7?"Add an artwork folder to browse customer logos and brand files.":"No results. Try Manage folders or clear the filter.";
+ return category==2?"Add a texture folder to browse images by folder.":category==7?"Add an artwork folder to browse customer logos and brand files.":"Choose Manage folders to add files, or select a different library.";
  }
  void ChoosePack(string path){
  category=4;Input("Query").Clear();Families();
@@ -288,7 +285,7 @@ partial class Library {
  var field=new TextBox{Text=initial,MaxLength=65,Margin=new Thickness(0,12,0,16)};box.Children.Add(field);
  var row=new StackPanel{Orientation=Orientation.Horizontal,HorizontalAlignment=HorizontalAlignment.Right};box.Children.Add(row);
  row.Children.Add(new Button{Content="Cancel",IsCancel=true});
- var ok=new Button{Content=title,IsDefault=true,Margin=new Thickness(8,0,0,0),Background=Paint("#73E0BE")};row.Children.Add(ok);
+ var ok=Primary(new Button{Content=title,IsDefault=true,Margin=new Thickness(8,0,0,0)});row.Children.Add(ok);
  ok.Click+=(sender,ev)=>{if(field.Text.Trim().Length!=0)d.DialogResult=true;};
  d.Loaded+=(sender,ev)=>{field.Focus();field.SelectAll();};
  return d.ShowDialog()==true?field.Text.Trim():null;
@@ -306,7 +303,7 @@ partial class Library {
  await Reload();ChoosePack(path);
  Say("PackStatus","Created "+name+". Select artwork in Illustrator and choose Save Selection as Symbol.");
  }catch(Exception ex){MessageBox.Show(w,ex.Message,"New pack");}
- finally{sending=false;PackState(lastCount);}
+ finally{sending=false;PackState();}
  }
  async void PlaceArt(bool embed){
  if(sending||chosen==null)return;
@@ -340,31 +337,62 @@ partial class Library {
  if(!match.Success)return null;
  stream=new MemoryStream(Convert.FromBase64String(Regex.Replace(match.Groups[1].Value,@"&#x[adAD];","")));
  }
- var im=new BitmapImage();im.BeginInit();im.CacheOption=BitmapCacheOption.OnLoad;im.DecodePixelWidth=160;im.StreamSource=stream;im.EndInit();im.Freeze();return im;}}catch{return null;}
+ var im=new BitmapImage();im.BeginInit();im.CacheOption=BitmapCacheOption.OnLoad;im.DecodePixelWidth=280;im.StreamSource=stream;im.EndInit();im.Freeze();return im;}}catch{return null;}
  }
- string Icon(string k){return k=="Mockups"?"▧": k=="Brushes"?"✎":k=="Graphic Styles"?"Aa":k=="Symbols"?"❖":k=="Templates"?"▤":"◇";}
- string Tone(string k){return k=="Brushes"?"#F9E8D8":k=="Symbols"?"#DCE6FA":k=="Graphic Styles"?"#EBDFFA":"#E0EEE9";}
+ static string AssetLabel(Asset asset){
+    if(asset.kind=="Graphic Styles")return "Style";
+    if(asset.kind=="Brushes")return "Brush";
+    if(asset.kind=="Symbols")return "Symbol";
+    string type=asset.ext.Trim('.').ToUpperInvariant();
+    return type.Length==0?asset.kind:type;
+ }
+ readonly Dictionary<Asset,BitmapSource> visiblePreviews=new Dictionary<Asset,BitmapSource>();
+ void Preview(Asset asset){
+    BitmapSource image=null;
+    if(asset!=null)visiblePreviews.TryGetValue(asset,out image);
+    UI<Image>("LargeAsset").Source=image;
+    UI<Border>("Preview").Visibility=image==null?Visibility.Collapsed:Visibility.Visible;
+ }
  void Draw(int n){
- queryTimer.Stop();revision++;
+ queryTimer.Stop();revision++;visiblePreviews.Clear();
  var q=Input("Query").Text.Split(new[]{' '},StringSplitOptions.RemoveEmptyEntries);
  var filter=UI<ComboBox>("Family");var family=filter.SelectedIndex<=0?null:filter.SelectedItem as string;var found=all.Where(a=>!IsPack(a)&&(family==null||a.family==family)&&InView(a)&&Matches(a,q)).ToList();
  var panel=UI<WrapPanel>("Cards");panel.Children.Clear();UI<ScrollViewer>("Scroll").ScrollToTop();
  int pages=Math.Max(1,(found.Count+23)/24);page=Math.Min(pages-1,Math.Max(n,0));
- PackState(found.Count);lastCount=found.Count;Say("Heading",groups[category]);Say("Count",found.Count+(category==4?" symbols    /    Search names and tags":category==7?" artwork files    /    Search client, filename or tag":category==2?" textures    /    Filter by folder, name or tag":" results    /    Search names, tags or uses"));
- Say("Page","Page "+(page+1)+" of "+pages+(skipped==0?"":"   •   "+skipped+" unavailable"));
+ PackState();
+ lastCount=found.Count;
+ Say("Heading",groups[category]);
+ Say("Count",found.Count.ToString("N0")+(found.Count==1?" item":" items")+(skipped==0?"":"   ·   "+skipped+" unavailable"));
+ Say("Page",(page+1)+" of "+pages);
+ UI<StackPanel>("Pager").Visibility=pages>1?Visibility.Visible:Visibility.Collapsed;
  B("Prev").IsEnabled=page>0;B("Next").IsEnabled=page+1<pages;
- setting=true;UI<ComboBox>("DesignType").SelectedItem=category==1||category==6||category==8?null:groups[category];setting=false;
- foreach(Button b in UI<StackPanel>("Nav").Children)b.Background=Paint(category==(int)b.Tag?"#26546A":"Transparent");
- B("AddSymbol").Visibility=category==4?Visibility.Visible:Visibility.Collapsed;
+ foreach(Button b in UI<StackPanel>("Nav").Children)
+    b.SetResourceReference(FrameworkElement.StyleProperty,category==(int)b.Tag?"ActiveNavigation":"NavigationButton");
  var items=found.Skip(page*24).Take(24).ToList();
  var jobs=new List<Action<BitmapSource>>();
  foreach(var a in items){
  var stack=new StackPanel();
- var face=new Border{Height=96,CornerRadius=new CornerRadius(5),Background=Paint(Tone(a.kind)),Child=new TextBlock{Text=a.kind=="Artwork Library"?a.ext.Trim('.').ToUpper():Icon(a.kind),FontSize=36,Foreground=Paint("#304960"),HorizontalAlignment=HorizontalAlignment.Center,VerticalAlignment=VerticalAlignment.Center}};
- stack.Children.Add(face);jobs.Add(im=>{if(im!=null)face.Child=new Image{Source=im,Stretch=Stretch.Uniform};});
- stack.Children.Add(new TextBlock{Text=a.title,FontWeight=FontWeights.SemiBold,Margin=new Thickness(1,6,1,2),TextWrapping=TextWrapping.NoWrap,TextTrimming=TextTrimming.CharacterEllipsis});
- stack.Children.Add(new TextBlock{Text=(Star(a)?"★  ":"")+(a.family??a.kind),Foreground=Paint("#536F80"),FontSize=12,TextWrapping=TextWrapping.NoWrap,TextTrimming=TextTrimming.CharacterEllipsis});
- var card=new Button{Tag=a,Content=stack,Width=176,Margin=new Thickness(0,0,10,10),Padding=new Thickness(9),HorizontalContentAlignment=HorizontalAlignment.Stretch,ToolTip=a.title+"\n"+a.p};
+ var label=new TextBlock{Text=AssetLabel(a),FontSize=17,FontWeight=FontWeights.SemiBold,
+    HorizontalAlignment=HorizontalAlignment.Center,VerticalAlignment=VerticalAlignment.Center};
+ label.SetResourceReference(TextBlock.ForegroundProperty,"Muted");
+ var face=new Border{Height=100,CornerRadius=new CornerRadius(3),Child=label};
+ face.SetResourceReference(Border.BackgroundProperty,"Canvas");
+ stack.Children.Add(face);
+ jobs.Add(im=>{
+    if(im==null)return;
+    var image=new Image{Source=im,Stretch=Stretch.Uniform};
+    RenderOptions.SetBitmapScalingMode(image,BitmapScalingMode.HighQuality);
+    face.Background=Brushes.White;
+    face.Child=image;
+    visiblePreviews[a]=im;
+    if(chosen==a)Preview(a);
+ });
+ stack.Children.Add(new TextBlock{Text=a.title,FontSize=13,FontWeight=FontWeights.SemiBold,Margin=new Thickness(1,8,1,2),TextWrapping=TextWrapping.NoWrap,TextTrimming=TextTrimming.CharacterEllipsis});
+ var caption=new TextBlock{Text=(Star(a)?"★  ":"")+(a.family??a.kind),FontSize=12,Margin=new Thickness(1,0,1,1),TextWrapping=TextWrapping.NoWrap,TextTrimming=TextTrimming.CharacterEllipsis};
+ caption.SetResourceReference(TextBlock.ForegroundProperty,"Muted");
+ stack.Children.Add(caption);
+ var card=new Button{Tag=a,Content=stack,Width=160,ToolTip=a.title+"\n"+a.p};
+ System.Windows.Automation.AutomationProperties.SetName(card,a.title+" — "+a.kind);
   if(!Native(a)&&a.kind!="Templates"){
  Point start=new Point();bool pressed=false;
  card.PreviewMouseLeftButtonDown+=(sender,ev)=>{pressed=true;start=ev.GetPosition(w);};
@@ -380,7 +408,12 @@ partial class Library {
 
  card.Click+=(s,e)=>Select(a);panel.Children.Add(card);
  }
- if(items.Count==0)panel.Children.Add(new TextBlock{Text=EmptyHint(),Width=230,Margin=new Thickness(4,22,0,0)});
+ FitCards();
+ UI<StackPanel>("EmptyState").Visibility=items.Count==0?Visibility.Visible:Visibility.Collapsed;
+ if(items.Count==0){
+    Say("EmptyTitle",q.Length>0?"No matches":category==1?"No favorites yet":"No items here");
+    Say("EmptyText",EmptyHint());
+ }
  Select(items.Contains(chosen)?chosen:items.FirstOrDefault());
  pending=jobs;Schedule();
  }
@@ -419,14 +452,51 @@ partial class Library {
  }
  bool Native(Asset a){return groups.Skip(3).Take(3).Contains(a.kind);}
  void Select(Asset a){
- chosen=a;UI<StackPanel>("Details").Visibility=a==null?Visibility.Hidden:Visibility.Visible;if(a==null)return;
- foreach(Button b in UI<WrapPanel>("Cards").Children.OfType<Button>())b.Background=b.Tag==a?Paint("#BFE8DC"):Brushes.White;
- Say("Title",a.title);Say("PathLabel",a.family??Path.GetFileName(Path.GetDirectoryName(a.p))+"   /   "+a.ext.ToUpper());Say("Kind",a.kind);if(!sending)Say("Feedback","");
- Input("Tags").Text=Tag(a);B("Star").Content=Star(a)?"★  Saved":"☆  Favorite";
- Say("Msg",a.kind=="Artwork Library"?"Drag the original file to Illustrator or use the actions above.":a.kind=="Mockups"?"Use a matching JPG or PNG for a PSD preview.":a.preview!=null?"Custom "+a.kind+" • "+Path.GetFileName(a.p):a.sheet==null?(!Native(a)&&a.kind!="Templates"?"Drag this file onto an Illustrator artboard to place it.":"Open this library in Illustrator."):approx.Contains(a.sheet+"|"+a.slot)?"Approximate stroke. Confirm the appearance in Illustrator.":a.kind=="Brushes"?"Sample of the brush artwork. The final stroke depends on the path.":"Sample from your Illustrator 2026 library.");
- UI<StackPanel>("ArtTools").Visibility=a.kind=="Artwork Library"?Visibility.Visible:Visibility.Collapsed;
- B("Action").ToolTip=null;B("Action").Content=a.kind=="Artwork Library"?"Place Linked":a.kind=="Mockups"?"Open mockup":a.sheet!=null?"Send to Illustrator":a.kind=="Textures"?"Send texture":Native(a)?"Index library":"Copy file path";
- Say("Tip",a.kind=="Mockups"?"Open in the default app or drag onto an Illustrator artboard. Save a copy before editing.":a.sheet!=null?(""+(a.kind=="Symbols"?"Places a native symbol at the center of your view.":a.kind=="Brushes"?"Select a path first. The brush follows your selection.":"Select artwork first. The style applies to your selection.")):Native(a)?"Open Illustrator, then index this library once to browse individual items. Save any work first. Only a temporary copy opens.":a.kind=="Textures"?"Select a shape or live text in Illustrator, then use Mask latest texture on copy. The original stays hidden in Layers.":a.kind=="Templates"?"In Illustrator use File → New from Template and paste the path.":"Linked artwork depends on this file. Embedded artwork travels with the document. Save as Symbol adds a reusable copy to a pack.");
+ chosen=a;
+ UI<StackPanel>("Details").Visibility=a==null?Visibility.Collapsed:Visibility.Visible;
+ UI<TextBlock>("NoSelection").Visibility=a==null?Visibility.Visible:Visibility.Collapsed;
+ if(!sending)Say("Feedback","");
+ Preview(a);
+ foreach(Button b in UI<WrapPanel>("Cards").Children.OfType<Button>()){
+    bool selected=b.Tag==a;
+    b.SetResourceReference(FrameworkElement.StyleProperty,selected?"SelectedCard":"AssetCard");
+ }
+ if(a==null)return;
+ Say("Title",a.title);
+ Say("Kind",a.kind);
+ Say("PathLabel",a.family??Path.GetFileName(Path.GetDirectoryName(a.p)));
+ UI<TextBlock>("PathLabel").ToolTip=a.p;
+ Input("Tags").Text=Tag(a);
+ B("Star").Content=Star(a)?"★  Saved":"☆  Favorite";
+ B("Star").ToolTip=Star(a)?"Remove from favorites":"Add to favorites";
+ bool art=a.kind=="Artwork Library";
+ UI<StackPanel>("ArtTools").Visibility=art?Visibility.Visible:Visibility.Collapsed;
+ B("Action").ToolTip=null;
+ string action,tip;
+ if(art){
+    action="Place linked";
+    tip="Linked artwork needs the original file. Embed it to keep a copy in the document.";
+ }else if(a.kind=="Mockups"){
+    action="Open mockup";
+    tip="Save a copy before editing. A matching JPG or PNG supplies the PSD preview.";
+ }else if(a.sheet!=null){
+    action="Send to Illustrator";
+    tip=a.kind=="Symbols"?"Places the symbol at the center of your view.":
+        a.kind=="Brushes"?"Select a path in Illustrator to apply this brush.":"Select artwork in Illustrator to apply this style.";
+ }else if(Native(a)){
+    action="Index library";
+    tip="Save your work in Illustrator first. Studio opens a temporary copy to index this library.";
+ }else if(a.kind=="Textures"){
+    action="Send texture";
+    tip="Select a shape or live text in Illustrator, then choose Mask latest texture on copy.";
+ }else{
+    action="Copy file path";
+    tip="In Illustrator, choose File → New from Template and paste the path.";
+ }
+ B("Action").Content=action;
+ Say("Tip",tip);
+ Say("Msg",a.sheet!=null&&approx.Contains(a.sheet+"|"+a.slot)?"Approximate stroke. Confirm the appearance in Illustrator.":
+    (art||a.kind=="Textures")?"You can also drag this file onto an artboard.":"");
  }
 
  string IndexDir(Asset a){
@@ -460,16 +530,27 @@ partial class Library {
  }catch(Exception ex){Say("Feedback","Index failed. "+ex.GetBaseException().Message);return "Index failed. "+ex.GetBaseException().Message;}
  finally{sending=false;B("Action").IsEnabled=true;}}
  void Manage(){
- var win=new Window{Owner=w,Title="Library folders",Width=720,Height=450,WindowStartupLocation=WindowStartupLocation.CenterOwner,ResizeMode=ResizeMode.NoResize};
- var stack=new StackPanel{Margin=new Thickness(16)};win.Content=stack;
- stack.Children.Add(new TextBlock{Text="Choose the folder type before adding it. Use Artwork Library for customer logos, Textures for images, and Symbols for Illustrator packs. Subfolders are included. Forgetting a folder leaves its files untouched.",TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,0,0,12)});
- var list=new ListBox{Height=222};foreach(var f in folders)list.Items.Add(f);stack.Children.Add(list);
- var row=new StackPanel{Orientation=Orientation.Horizontal,Margin=new Thickness(0,12,0,0)};stack.Children.Add(row);
- var type=new ComboBox{ItemsSource=new[]{"Auto","Artwork Library","Textures","Symbols","Brushes","Graphic Styles","Templates","Mockups"},SelectedIndex=category==7?1:category==2?2:category==4?3:0,Width=160};row.Children.Add(type);
- var add=new Button{Content="Add folder",Width=105};row.Children.Add(add);var remove=new Button{Content="Forget folder",Width=105};row.Children.Add(remove);
- var change=new Button{Content="Set type",Width=88,ToolTip="Assign the chosen type to the highlighted folder"};row.Children.Add(change);
+ var win=new Window{Owner=w,Title="Library folders — DeSignForge",Width=730,MinWidth=710,Height=435,MinHeight=320,WindowStartupLocation=WindowStartupLocation.CenterOwner};
+ var stack=new DockPanel{Margin=new Thickness(20)};win.Content=stack;
+ var heading=new TextBlock{Text="Library folders",FontWeight=FontWeights.SemiBold,FontSize=19};
+ DockPanel.SetDock(heading,Dock.Top);stack.Children.Add(heading);
+ var hint=new TextBlock{Text="Choose a type before adding a folder. Subfolders are included. Forgetting a folder leaves the files on disk.",
+    Foreground=ThemeBrush("Muted"),FontSize=13,Margin=new Thickness(0,5,0,14)};
+ DockPanel.SetDock(hint,Dock.Top);stack.Children.Add(hint);
+ var row=new DockPanel{Margin=new Thickness(0,14,0,0),LastChildFill=false};
+ DockPanel.SetDock(row,Dock.Bottom);stack.Children.Add(row);
+ var list=new ListBox();foreach(var f in folders)list.Items.Add(f);stack.Children.Add(list);
+ var type=new ComboBox{ItemsSource=new[]{"Auto","Artwork Library","Textures","Symbols","Brushes","Graphic Styles","Templates","Mockups"},SelectedIndex=category==7?1:category==2?2:category==4?3:0,Width=160};
+ System.Windows.Automation.AutomationProperties.SetName(type,"Folder type");
+ row.Children.Add(type);
+ var add=new Button{Content="Add folder…",Margin=new Thickness(8,0,0,0)};row.Children.Add(add);
+ var change=new Button{Content="Set type",Margin=new Thickness(8,0,0,0),IsEnabled=false,ToolTip="Assign the chosen type to the highlighted folder"};row.Children.Add(change);
+ var remove=new Button{Content="Forget folder",Margin=new Thickness(8,0,0,0),IsEnabled=false};row.Children.Add(remove);
+ list.SelectionChanged+=(s,e)=>change.IsEnabled=remove.IsEnabled=list.SelectedIndex>=0;
  change.Click+=(s,e)=>{int i=list.SelectedIndex;if(i>=0)list.Items[i]=type.SelectedItem+"\t"+list.Items[i].ToString().Split('\t')[1];};
- var done=new Button{Content="Save",Width=90};row.Children.Add(done);
+ var done=Primary(new Button{Content="Save",IsDefault=true,Width=72});DockPanel.SetDock(done,Dock.Right);row.Children.Add(done);
+ var cancel=new Button{Content="Cancel",Margin=new Thickness(0,0,8,0),IsCancel=true};
+ DockPanel.SetDock(cancel,Dock.Right);row.Children.Add(cancel);
  add.Click+=(s,e)=>{using(var dlg=new System.Windows.Forms.FolderBrowserDialog()){dlg.ShowNewFolderButton=true;if(dlg.ShowDialog()==System.Windows.Forms.DialogResult.OK){
  var key=type.SelectedItem+"\t"+dlg.SelectedPath;
  foreach(string prev in list.Items.Cast<string>().Where(x=>string.Equals(x.Split('\t')[1],dlg.SelectedPath,StringComparison.OrdinalIgnoreCase)).ToArray())list.Items.Remove(prev);
@@ -479,29 +560,27 @@ partial class Library {
  }
  void Start(string[] args){
  testing=args.Length>0&&args[0]=="--test";
+ var app=new Application();
+ int theme=LoadAppearance();
  w=(Window)XamlReader.Load(typeof(Library).Assembly.GetManifestResourceStream("Library.xaml"));
+ w.Width=Math.Min(w.Width,SystemParameters.WorkArea.Width);
+ w.Height=Math.Min(w.Height,SystemParameters.WorkArea.Height);
+ Appearance(theme);
+ MakeNavigation();
+ UI<WrapPanel>("Cards").SizeChanged+=(s,e)=>{if(e.WidthChanged)FitCards();};
  if(!testing){
  folders=read("folders2").Where(f=>f.Split('\t').Length==2).Select(f=>Regex.Replace(f,@"^(Artwork|Placeable files)\t","Artwork Library\t")).ToList();
  if(!File.Exists(data("folders2")))foreach(var d in read("folder"))if(d.Length>0)folders.Add("Auto\t"+d);
  stars=read("stars").ToList();foreach(var line in read("tags2")){var t=line.Split('\t');if(t.Length==2)tags[t[0]]=t[1];}}
- var types=UI<ComboBox>("DesignType");
- types.ItemsSource=new[]{groups[0],groups[4],groups[2],groups[3],groups[5],groups[7]};
- types.SelectedIndex=0;
- types.SelectionChanged+=(sender,evt)=>{if(!setting&&types.SelectedItem!=null)SwitchView(Array.IndexOf(groups,(string)types.SelectedItem));};
- foreach(int itemIndex in new[]{6,8,1}){
- int index=itemIndex;
- var nav=new Button{Content=groups[index],Tag=index,Foreground=Brushes.White,HorizontalContentAlignment=HorizontalAlignment.Left,Margin=new Thickness(0,2,0,0),Padding=new Thickness(13,6,0,6)};
- nav.Click+=(sender,evt)=>SwitchView(category==index?0:index);UI<StackPanel>("Nav").Children.Add(nav);
- }
  On("AddSymbol",()=>AddSymbol(null));On("ArtSymbol",()=>AddSymbol(chosen));
- On("FolderShortcut",Manage);On("NewPack",NewPack);
+ On("NewPack",NewPack);
  On("PackReport",()=>{var selected=ActivePack();if(selected==null)return;
  var path=Path.Combine(IndexDir(selected),"report.txt");
  if(File.Exists(path))Process.Start(new ProcessStartInfo(path){UseShellExecute=true});
  else Say("PackStatus","Refresh this pack to generate its report.");});On("ConnectPack",ConnectPack);On("SyncPack",RefreshPack);On("ExportPack",ExportPack);On("Disconnect",DisconnectPack);On("LocalCopy",CopyToLocal);
  On("EmbedArt",()=>PlaceArt(true));On("CopyArt",()=>{Clipboard.SetText(chosen.p);Say("Feedback","Path copied");});
  On("Guide",()=>Process.Start(Path.Combine(root,"Start here.txt")));
- On("Split",()=>new Split(this).Show());On("ProofPress",RunProofPress);On("Hardware",ProofHardware);On("Sources",Manage);On("Rescan",Refresh);On("Banner",Banner);On("Clear",()=>{Input("Query").Clear();UI<ComboBox>("Family").SelectedIndex=0;});UI<ComboBox>("Family").SelectionChanged+=(s,e)=>{if(!setting)FilterChanged();};
+ On("Split",()=>new Split(this).Show());On("ProofPress",RunProofPress);On("Hardware",ProofHardware);On("Sources",Manage);On("Rescan",Refresh);On("Banner",Banner);On("Clear",()=>{Input("Query").Clear();Input("Query").Focus();});UI<ComboBox>("Family").SelectionChanged+=(s,e)=>{if(!setting)FilterChanged();};
  On("Next",()=>Draw(page+1));On("Prev",()=>Draw(page-1));
  On("Star",()=>{var p=chosen.ID;if(Star(chosen))stars.RemoveAll(f=>string.Equals(p,f,StringComparison.OrdinalIgnoreCase));else stars.Add(p);save("stars",stars);Draw(page);});
  On("SaveTags",()=>{tags[chosen.ID]=Input("Tags").Text.Replace('\t',' ');save("tags2",tags.Select(t=>t.Key+"\t"+t.Value));Draw(page);});
@@ -510,7 +589,12 @@ partial class Library {
  if(chosen.kind=="Mockups"){Process.Start(new ProcessStartInfo(chosen.p){UseShellExecute=true});return;}if(chosen.kind=="Textures"){Directory.CreateDirectory(home);File.WriteAllText(data("selected"),chosen.p,new UTF8Encoding(false));Say("Feedback","Ready in Illustrator");}
  else{Clipboard.SetText(chosen.p);Say("Feedback","Path copied");}});
  queryTimer.Tick+=(s,e)=>Draw(0);
- Input("Query").TextChanged+=(s,e)=>{queryTimer.Stop();queryTimer.Start();};
+ Input("Query").TextChanged+=(s,e)=>{
+    bool empty=Input("Query").Text.Length==0;
+    UI<TextBlock>("SearchHint").Visibility=empty?Visibility.Visible:Visibility.Collapsed;
+    B("Clear").Visibility=empty?Visibility.Collapsed:Visibility.Visible;
+    queryTimer.Stop();queryTimer.Start();
+ };
  previewTimer.Tick+=(s,e)=>LoadVisible();
  UI<ScrollViewer>("Scroll").ScrollChanged+=(s,e)=>Schedule();
  w.StateChanged+=(s,e)=>Schedule();
@@ -526,7 +610,7 @@ partial class Library {
  Input("Query").Text="western";Draw(0);report.Add("western "+lastCount);
  Input("Query").Text="distress";Draw(0);report.Add("distress "+lastCount);
  File.WriteAllLines(args[1]+".txt",report);CheckBanner(args[1]);if(args.Length>2)await new Split(this).Test(Path.GetFullPath(args[2]),args[1]+"-split");w.Close();}};
- new Application().Run(w);
+ app.Run(w);
  }
  [STAThread] static void Main(string[] args){try{new Library().Start(args);}catch(Exception ex){if(args.Length>1)File.WriteAllText(args[1]+".txt",ex.ToString());else MessageBox.Show(ex.Message);Environment.ExitCode=1;}}
 }

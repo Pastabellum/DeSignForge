@@ -54,8 +54,10 @@ partial class Library {
         var button = B("UpdateAll");
         button.Content = ready ? "Update everything" : "Check for updates";
         button.ToolTip = tip;
-        button.Foreground = ready ? Paint("#143447") : Brushes.White;
-        button.Background = Paint(ready ? "#73E0BE" : "#284359");
+        if(ready)button.Foreground=Brushes.White;
+        else button.SetResourceReference(Control.ForegroundProperty,"RailText");
+        button.SetResourceReference(Control.BackgroundProperty,ready ? "Accent" : "RailActive");
+        button.FontWeight=ready ? FontWeights.SemiBold : FontWeights.Normal;
         button.IsEnabled = true;
     }
 
@@ -102,7 +104,7 @@ partial class Library {
         var body = new StackPanel { Margin=new Thickness(24) };
         dialog.Content=body;
         body.Children.Add(new TextBlock { Text="Downloading and checking "+availableTag,FontSize=17,FontWeight=FontWeights.SemiBold });
-        body.Children.Add(new ProgressBar { IsIndeterminate=true,Height=5,Margin=new Thickness(0,16,0,16),Foreground=Paint("#007561") });
+        body.Children.Add(new ProgressBar { IsIndeterminate=true,Height=5,Margin=new Thickness(0,16,0,16),Foreground=ThemeBrush("Accent") });
         body.Children.Add(new TextBlock { Text="Studio will restart after updating this PC. Keep Illustrator closed and wait to start new jobs.",TextWrapping=TextWrapping.Wrap });
         var cancel = new Button { Content="Cancel",IsCancel=true,HorizontalAlignment=HorizontalAlignment.Right,
             Padding=new Thickness(20,5,20,5),Margin=new Thickness(0,18,0,0) };
