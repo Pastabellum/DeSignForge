@@ -72,7 +72,7 @@ function cleanCopy(it){
   if(ignored(child)||isCut(child))child.remove();else cleanCopy(child);
  }
 }
-var catalog=null;
+var catalog=null,quickMode=false;
 function codeOf(n){
  n=trim(n).replace(/[\s\u00a0\u2007\u202f]+/g,' ').replace(/^\[(.*)\]$/,'$1').replace(/(?:\s+copy(?: \d+)?|\s+\(\d+\))$/i,'').replace(/(\d)[ _-]*([cu])$/i,'$1 $2');
  var m=n.match(/^(?:pantone|pms)[\u00ae\u2122+ #:_-]*(.+)$/i);
@@ -296,7 +296,7 @@ function plan(items,board,name,skipColors){
  if(!a.items.length||!a.box)throw Error('No printable artwork in '+(name||'selection')+'. Select artwork together with the cut line.');
  a.w=(a.box[2]-a.box[0])/72;a.h=(a.box[1]-a.box[3])/72;
  if(!(a.w>0&&a.h>0))throw Error('Check the size of '+name);
- if(!skipColors)for(j=0;j<a.items.length;j++){
+ if(!skipColors&&!quickMode)for(j=0;j<a.items.length;j++){
   try{inkScan(a.items[j],a,a.box);}catch(scanError){a.partial=true;}
  }
  return a;
@@ -348,7 +348,7 @@ function drop(r,list,index){
 }
 function row(parent){var r=parent.add('group');r.alignChildren=['left','center'];return r;}
 function choose(source,mode){
- var win=new Window('dialog','ProofPress 0.3.0  /  Source');win.alignChildren='fill';
+ var win=new Window('dialog','ProofPress 0.3.1  /  Source');win.alignChildren='fill';
  win.add('statictext',undefined,'One proof sheet per design or artboard');
  var unit=canvasScale(source)/72,list=[],sel=source.selection,n,suggest=-1,matches=0;
  if(sel&&sel.length>1&&sel.typename!='TextRange')for(n=0;n<sel.length;n++){
@@ -368,12 +368,22 @@ function choose(source,mode){
 
  win.add('statictext',undefined,'Group each design with its cut path. Artboards use their trim edges.');
  var pdf=win.add('checkbox',undefined,'Save one PDF with all sheets');
- var r=row(win);r.alignment='right';r.add('button',undefined,'Cancel',{name:'cancel'});r.add('button',undefined,'Continue',{name:'ok'});
- if(win.show()!=1)return null;
+ var quick=row(win);
+ quick.add('statictext',undefined,'Quick Proof skips job details. Source scale  1 :');
+ var scale=quick.add('edittext',undefined,'1');scale.characters=5;
+ var r=row(win);r.alignment='right';r.add('button',undefined,'Cancel',{name:'cancel'});
+ var fast=r.add('button',undefined,'Quick Proof');
+ fast.onClick=function(){
+  if(!(Number(scale.text)>0&&isFinite(Number(scale.text))))return alert('Enter a positive source scale. Use 1 for full-size art.');
+  win.close(3);
+ };
+ r.add('button',undefined,'Customer Proof',{name:'ok'});
+ var result=win.show();
+ if(result!=1&&result!=3)return null;
  if(src.selection.index==4&&(!list.length||!picker.selection.index)){
   alert('Select the design and a separate mockup. Choose the mockup from the list.');return null;
  }
- return {mode:src.selection.index,which:picker.selection.index-1,pdf:pdf.value};
+ return {mode:src.selection.index,which:picker.selection.index-1,pdf:pdf.value,quick:result==3,factor:Number(scale.text)};
 }
 function optionsFile(){return File(Folder.userData.fsName+'/ProofPress-Tyler-options.txt');}
 function defaults(){
@@ -421,10 +431,18 @@ function paired(w,h,q,f,orient,shape,mock,decal){
 function looseJob(s){
  return /\bloose\b(?:[\s,:()\/-]+\w+){0,4}[\s,:()\/-]+(?:decals?|stickers?|vinyl\s+lettering)\b|\b(?:decals?|stickers?|vinyl\s+lettering)\b(?:[\s,:()\/-]+\w+){0,3}[\s,:()\/-]+loose\b/i.test(s);
 }
+function quickSheet(plan,factor,filename){
+ var prefs=defaults(),w=plan.w*factor,h=plan.h*factor,decal=plan.outline<0;
+ if(!(Number(fmt(w))>0&&Number(fmt(h))>0&&w<100000&&h<100000))throw Error('Check artwork size and Quick Proof scale.');
+ var L=plan.mock?paired(w,h,1,0,0,0,plan.mock,decal):layout(w,h,1,0,0,0,decal);
+ var title=trim(plan.name)||filename||'Artwork';
+ return {quick:true,plan:plan,L:L,a:{title:title,width:fmt(w),height:fmt(h)},shape:0,
+         back:prefs.back,ppi:prefs.ppi,dim:prefs.dim,decal:decal};
+}
 function order(plan,index,count,prev,payload){
  var prefs=defaults();prefs.designer=firstName(prefs.designer);
  var aw=plan.w,ah=plan.h;
- var win=new Window('dialog','ProofPress   /   Tyler     0.3.0'),F={},i;
+ var win=new Window('dialog','ProofPress   /   Tyler     0.3.1'),F={},i;
  win.alignChildren='fill';win.spacing=5;
 
  function field(r,k,l,val,n){r.add('statictext',undefined,l);var t=r.add('edittext',undefined,val||'');t.characters=n||18;F[k]=t;}
@@ -634,14 +652,19 @@ function draw(src,doc,sheet,index,count,dir,overflow){
  var plan=sheet.plan,a=sheet.a,L=sheet.L,w=Number(a.width),h=Number(a.height),q=Number(a.qty),f=Number(a.sides),i;
  var W=L.W,H=L.H,B=H-160,M=W/2,E=W-97,S=E-146,x=M-L.w/2,y=(158+B-L.h)/2-(sheet.decal?11:0);
  var bg=File(dir.fsName+'/'+(W>H?'Wide':'Tall')+'-2027.png');
- if(!bg.exists)throw Error('Keep both 2027 PNGs beside ProofPress.jsx.');
+ if(!sheet.quick&&!bg.exists)throw Error('Keep both 2027 PNGs beside ProofPress.jsx.');
  var first=doc.artboards[0].artboardRect,cols=Math.ceil(Math.sqrt(count)),X=first[0]+(index%cols)*828,Y=first[1]-Math.floor(index/cols)*828;
  var page=index?doc.artboards.add([X,Y,X+W,Y-H]):doc.artboards[0];
  page.name='Sheet '+(index+1)+' - '+a.title.substring(0,50);
  doc.artboards.setActiveArtboardIndex(index);
- var base=index?doc.layers.add():doc.layers[0];base.name='Sheet '+(index+1)+' - Tyler 2027';
+ var base=index?doc.layers.add():doc.layers[0];base.name='Sheet '+(index+1)+(sheet.quick?' - Internal review':' - Tyler 2027');
  useLayer(doc,base);
+ if(sheet.quick){
+  var bar=base.pathItems.rectangle(Y-36,X+36,W-72,2);
+  bar.filled=true;bar.stroked=false;bar.fillColor=rgb(0,54,155);
+ }else{
  var place=base.placedItems.add();place.file=bg;place.width=W;place.height=H;place.position=[X,Y];place.embed();
+ }
  var layer=doc.layers.add();layer.name='Sheet '+(index+1)+' - Preview';
  useLayer(doc,layer);
  if(sheet.back&&!sheet.decal){
@@ -732,6 +755,11 @@ function draw(src,doc,sheet,index,count,dir,overflow){
   text('PP_Decal_Line1','Grey is for viewing',cx,edge+8.5,9,101,rgb(0,0,0),true,true);
   text('PP_Decal_Line2','purposes only',cx,edge+19,9,101,rgb(0,0,0),true,true);
  }
+ if(sheet.quick){
+  text('Review','INTERNAL REVIEW',36,60,10,180,rgb(0,54,155),false,true);
+  mid('Sheet','Sheet '+(index+1)+' of '+count,W-88,60,10,104,black);
+  mid('Title',a.title,M,95,18,W-80,black);
+ }else{
  mid('File',a.id,E+40,41,11,75,white);mid('Revision','REV '+a.rev,E+40,56,9,73,white);
  mid('Company',a.company,146+S*.23,41,10,S*.44,rgb(207,20,43));mid('Contact',a.contact||'-',146+S*.59,41,10,S*.25);mid('Site',a.site||'-',146+S*.855,41,10,S*.26);
  var date=new Date();
@@ -740,6 +768,7 @@ function draw(src,doc,sheet,index,count,dir,overflow){
  mid('Date',(date.getMonth()+1)+'/'+date.getDate()+'/'+date.getFullYear(),W>H?525:389,60,8.2,W>H?70:42);
  mid('Product',count>1?'P'+a.product.split(' ')[0]+'  /  Sheet '+(index+1)+' of '+count:'Item '+a.product,W>H?650:468,60,8.2,W>H?88:78);
  mid('Title',a.title,M,120,16,W-60,rgb(16,17,20));
+ }
  if(L.mock)mid('Mockup label','MOCKUP  /  NOT TO SCALE',L.mock.x+L.mock.w/2,L.mock.y-12,8,180,dimensionBlue);
  if(sheet.dim&&sheet.shape!=2){
  // Use the rendered text bounds to keep the gap symmetrical in both orientations.
@@ -755,6 +784,11 @@ function draw(src,doc,sheet,index,count,dir,overflow){
  line(cxDim+gx,ruleY,cxDim+dx,ruleY);
  line(ruleX,cyDim-dy,ruleX,cyDim-gy);
  line(ruleX,cyDim+gy,ruleX,cyDim+dy);
+ }
+ if(sheet.quick){
+  mid('Size',w+' in  x  '+h+' in',M,B+40,16,W-80,black);
+  mid('Scale','Scale 1:'+L.d+'     /     Bounding area '+L.area+' sq ft',M,B+66,11,W-80,black);
+  return {base:base,fields:layer};
  }
  var values=[w+'\u2033 x '+h+'\u2033','1:'+L.d,q,!f?'-':f==1?'Single':'Double',L.area+' ft\u00B2',f?L.total+' ft\u00B2':'-'],stops=[0,.23,.43,.53,.67,.83,1];
  if(sheet.shape==2){values[0]='Mockup';values[1]='NTS';values[4]='-';values[5]='-';}
@@ -821,11 +855,13 @@ function main(){
  var lines=launch?launch.split(/\r?\n/):[];
  var choice=choose(src,src.selection&&src.selection.length?0:2);
  if(!choice)return;
+ quickMode=choice.quick;
+ var filename=src.name.replace(/\.[^.]+$/,'');
  var plans=collect(src,choice.mode,choice.which),count=plans.length,sheets=[],i;
- if(lines.length>1&&lines.length!=count)throw Error('The number of imported products does not match the sheet count.');
+ if(!choice.quick&&lines.length>1&&lines.length!=count)throw Error('The number of imported products does not match the sheet count.');
  if(count>256)throw Error('Split this batch into groups of 256 sheets or fewer.');
  for(i=0;i<count;i++){
-  var result=order(plans[i],i,count,sheets[i-1],lines[i]||'');
+  var result=choice.quick?quickSheet(plans[i],choice.factor,filename):order(plans[i],i,count,sheets[i-1],lines[i]||'');
   if(!result)return;
   
   sheets.push(result);
@@ -846,7 +882,7 @@ function main(){
   step='refreshing the proof before locking templates';
   app.redraw();
  }catch(finishError){
-  alert('ProofPress 0.3.0 - '+step+': '+finishError.message+'\nCheck the open proof. Automatic PDF save skipped. The original is separate.');
+  alert('ProofPress 0.3.1 - '+step+': '+finishError.message+'\nCheck the open proof. Automatic PDF save skipped. The original is separate.');
   return;
  }
  // Only lock template layers after Illustrator finishes pending edits.
@@ -854,14 +890,14 @@ function main(){
  for(i=0;i<count;i++){
   try{pages[i].base.locked=true;}
   catch(lockError){
-   alert('ProofPress 0.3.0 - Unable to lock template on sheet '+(i+1)+': '+lockError.message+'\nReview the open proof. Automatic PDF save skipped.');
+   alert('ProofPress 0.3.1 - Unable to lock template on sheet '+(i+1)+': '+lockError.message+'\nReview the open proof. Automatic PDF save skipped.');
    return;
   }
  }
  for(i=count-1;i>=0;i--)if(sheets[i].persist){remember(sheets[i]);break;}
  if(overflow.length){alert('Review shortened fields before saving: '+overflow.join(', ')+'. Automatic PDF save skipped.');return;}
  if(choice.pdf){
-  var a=sheets[0].a,name=(a.id+(count>1?'_Proofs':'_P'+a.product.split(' ')[0])+'_R'+a.rev).replace(/[^a-z0-9_-]/gi,'_');
+  var a=sheets[0].a,name=choice.quick?filename.replace(/[^a-z0-9_-]/gi,'_')+'_Internal_Proof':(a.id+(count>1?'_Proofs':'_P'+a.product.split(' ')[0])+'_R'+a.rev).replace(/[^a-z0-9_-]/gi,'_');
   var dest=File(Folder.desktop.fsName+'/'+name+'.pdf').saveDlg('Save '+count+' sheet(s)','PDF:*.pdf');
   if(dest){
    if(!/\.pdf$/i.test(dest.name))dest=File(dest.fsName+'.pdf');
