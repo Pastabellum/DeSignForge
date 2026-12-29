@@ -37,5 +37,35 @@
   };
  }
  mount();new MutationObserver(mount).observe(document.body,{childList:true,subtree:true});
+
+ if(!globalThis.chrome?.runtime?.onMessage)return;
+ chrome.runtime.onMessage.addListener((msg,sender,reply)=>{
+  if(msg==='dsf-deferred'){document.getElementById('dsf-refresh')?.remove();reply(true);return}
+  // Recheck before the reminder in case an edit began while other tabs were responding.
+  if(msg==='dsf-busy'||msg==='dsf-refresh'){
+   const draft=document.getElementById('dsf-draft')?.shadowRoot;
+   const busy=!!(draft?.querySelector('dialog[open],button:disabled')||
+                 document.querySelector('#dsf-start-job input:not([type=file])'));
+   if(msg==='dsf-busy'){reply(busy);return}
+   if(busy){reply(false);return}
+   if(!document.getElementById('dsf-refresh')){
+    const note=document.createElement('div');
+    note.id='dsf-refresh';note.setAttribute('role','status');
+    note.style.cssText='position:fixed;left:16px;bottom:16px;z-index:2147483646;max-width:340px;background:#174588;color:white;padding:12px;border-radius:5px;font:14px/1.4 Arial';
+    note.textContent='DeSignForge is updating. Save your work, then refresh this tab to use the new tools. ';
+    const dismiss=document.createElement('button');
+    dismiss.type='button';dismiss.textContent='Dismiss';dismiss.onclick=()=>note.remove();
+    note.append(dismiss);
+    document.body.append(note);
+   }
+   reply(true);
+  }
+ });
+ async function check(){
+  // An old tab can outlive an extension reload.
+  try{await chrome.runtime.sendMessage('dsf-check')}catch{}
+ }
+ window.addEventListener('focus',check);
+ check();
 })();
 

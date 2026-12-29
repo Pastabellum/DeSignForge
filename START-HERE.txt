@@ -33,11 +33,11 @@ The width and height labels sit inside breaks in the dimension lines.
 When imported and selected sizes differ, verify the job and source scale.
 Use selected size x scale only when the artwork is the intended reference.
 
-COREBRIDGE 1.4.4
+COREBRIDGE 1.4.5
 Use full setup option 4. For Chrome only, run the Install.cmd beside the
 Chrome folder. Disable legacy ProofPress extensions. In chrome://extensions,
 choose Reload on DeSignForge or Developer mode > Load unpacked and select
-%LOCALAPPDATA%\DeSignForge\StartJob12\Chrome. Check 1.4.4, refresh the
+%LOCALAPPDATA%\DeSignForge\StartJob12\Chrome. Check 1.4.5, refresh the
 CoreBridge tabs and copy a fresh product. Verify sizes marked estimated.
 
 QUICK PROOF

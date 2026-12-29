@@ -28,6 +28,10 @@ if not exist "%src%Transfer.cs" (
  echo Missing: "%src%Transfer.cs"
  set "missing=1"
 )
+if not exist "%src%Updates.cs" (
+ echo Missing: "%src%Updates.cs"
+ set "missing=1"
+)
 if not exist "%src%Split.cs" (
  echo Missing: "%src%Split.cs"
  set "missing=1"
@@ -76,7 +80,7 @@ set "log=%root%Studio-build.log"
 >"%log%" echo Building DeSignForge from "%src%"
 if errorlevel 1 goto permissions
 echo Compiling the desktop app...
-"%f%\csc.exe" /nologo /target:winexe /win32icon:"%root%DeSignForge.ico" /r:System.Drawing.dll /r:System.Windows.Forms.dll /codepage:65001 /out:"%root%Studio-build.exe" /resource:"%src%Split.xaml",Split.xaml /resource:"%src%Library.xaml",Library.xaml /resource:"%root%Index Library.jsx",Index.jsx /resource:"%root%Apply Preset.jsx",Transfer.jsx /r:System.Xaml.dll /r:"%f%\WPF\WindowsBase.dll" /r:"%f%\WPF\PresentationCore.dll" /r:"%f%\WPF\PresentationFramework.dll" "%src%Library.cs" "%src%Banner.cs" "%src%Transfer.cs" "%src%Split.cs" >>"%log%" 2>&1
+"%f%\csc.exe" /nologo /target:winexe /win32icon:"%root%DeSignForge.ico" /r:System.Drawing.dll /r:System.Windows.Forms.dll /codepage:65001 /out:"%root%Studio-build.exe" /resource:"%src%Split.xaml",Split.xaml /resource:"%src%Library.xaml",Library.xaml /resource:"%root%Index Library.jsx",Index.jsx /resource:"%root%Apply Preset.jsx",Transfer.jsx /r:System.Xaml.dll /r:"%f%\WPF\WindowsBase.dll" /r:"%f%\WPF\PresentationCore.dll" /r:"%f%\WPF\PresentationFramework.dll" "%src%Library.cs" "%src%Banner.cs" "%src%Transfer.cs" "%src%Split.cs" "%src%Updates.cs" >>"%log%" 2>&1
 if errorlevel 1 goto compiler
 move /y "%root%Studio-build.exe" "%root%DeSignForge.exe" >nul || goto permissions
 :launch

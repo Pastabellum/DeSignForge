@@ -2,7 +2,7 @@ $ErrorActionPreference='Stop'
 if(Get-Process Illustrator -ErrorAction SilentlyContinue){throw 'Save your artwork and close Illustrator before installing.'}
 $destination=Join-Path $env:APPDATA 'Adobe\CEP\extensions\com.designforge.proof'
 $package=Join-Path $PSScriptRoot 'DeSignForge.zxp'
-if((Get-FileHash -LiteralPath $package -Algorithm SHA256).Hash -ne 'B4D0873DFE25B214E0CD265A96CF58CD39CFC3D7F42027766F1D2D5DC4B34739'){throw 'Unexpected panel package. Re-extract the original ZIP.'}
+if((Get-FileHash -LiteralPath $package -Algorithm SHA256).Hash -ne '6B985A8BD48FF532F6CFA507E80C29FC26EEE5EEC502FA1DFB6AE4DCF5208054'){throw 'Unexpected panel package. Re-extract the original ZIP.'}
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $stage=Join-Path $env:TEMP ('DeSignForge-'+[Guid]::NewGuid().ToString('N'))
 [IO.Compression.ZipFile]::ExtractToDirectory($package,$stage)

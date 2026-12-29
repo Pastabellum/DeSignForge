@@ -20,6 +20,7 @@ def compile_studio(root, work):
     net = Path(os.environ['SystemRoot'])/'Microsoft.NET/Framework64/v4.0.30319'
     src = root/'Source' if (root/'Source/Library.cs').is_file() else root
     names = ['Library.cs','Transfer.cs','Banner.cs','Split.cs']
+    if (src/'Updates.cs').is_file():names.append('Updates.cs')
     resources = {'Split.xaml':src/'Split.xaml','Library.xaml':src/'Library.xaml',
                  'Index.jsx':root/'Index Library.jsx','Transfer.jsx':root/'Apply Preset.jsx'}
     for name, original in [(x,src/x) for x in names]+list(resources.items()):

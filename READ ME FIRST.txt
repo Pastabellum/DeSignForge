@@ -1,4 +1,4 @@
-DeSignForge panel 0.9.11 | ProofPress 0.3.2 | Windows + Illustrator 2026
+DeSignForge panel 0.9.12 | ProofPress 0.3.2 | Windows + Illustrator 2026
 
 PROOFPRESS 0.3.2
 Proof rulers follow the source document. If General was already set to
@@ -22,10 +22,10 @@ If your shop allows manual extensions, use File Explorer. No PowerShell needed.
    Check this path for accidental extra nesting.
    %APPDATA%\Adobe\CEP\extensions\com.designforge.proof\CSXS\manifest.xml
 5. Open Illustrator 2026 and choose Window > Extensions > DeSignForge.
-   Check for Panel 0.9.11. Choose Create proof for Quick Proof or Customer Proof.
+   Check for Panel 0.9.12. Choose Create proof for Quick Proof or Customer Proof.
    Create banner from saved setup uses the plan last saved in Studio.
 
 To revert, close Illustrator, move the new folder out and restore the backup.
 The desktop app and Chrome extension remain unchanged.
 
-For symbol packs, open Studio 1.0 RC4 and see Start here.txt.
+For symbol packs, open Studio 1.0 RC5 and see Start here.txt.

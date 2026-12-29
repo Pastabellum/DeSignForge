@@ -139,6 +139,7 @@ function bridge(){
  }),close:()=>port.disconnect()};
 }
 const box=document.createElement('section');
+box.id='dsf-start-job';
 box.style.cssText='position:fixed;right:16px;bottom:16px;z-index:2147483646;background:white;color:#183348;border-radius:8px;box-shadow:0 3px 16px #0003;font:13px/1.5 Arial;max-width:395px;max-height:75vh;overflow:auto;padding:10px;white-space:pre-line';
 document.body.append(box);
 function node(tag,t,parent=box){

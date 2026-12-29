@@ -25,8 +25,8 @@ for f in ['ProofPress.jsx','Wide-2027.png','Tall-2027.png','CreateBanner.jsx']:
     assert manifest[name]==manifest['Source/Panel/'+f]==manifest['Manual Panel/'+setup.PANEL+'/'+f]
 def compile_test(stage):
     def mock_compile(args,cwd,**kwargs):
-        assert '/win32icon:DeSignForge.ico' in args
-        assert all((cwd/k).is_file() for k in ['Library.cs','Banner.cs','Split.cs','Transfer.cs','DeSignForge.ico'])
+        assert '/win32icon:DeSignForge.ico' in args and 'Updates.cs' in args
+        assert all((cwd/k).is_file() for k in ['Library.cs','Banner.cs','Split.cs','Transfer.cs','Updates.cs','DeSignForge.ico'])
         assert len([x for x in args if x.startswith('/resource:')])==4
         (cwd/'DeSignForge.exe').write_bytes(b'test')
         return setup.subprocess.CompletedProcess(args,0,b'OK')
@@ -57,7 +57,7 @@ with TemporaryDirectory() as tmp,patch.dict(setup.os.environ,SystemRoot=tmp,LOCA
     def fixture(version,panelver):
         (studio/'.studio-install').write_text(setup.MARK+' '+version)
         (panel/'CSXS/manifest.xml').write_text('<ExtensionManifest ExtensionBundleId="'+setup.PANEL+'" ExtensionBundleVersion="'+panelver+'"/>')
-    for old,oldpanel in [('1.0 RC2','0.9.9'),('1.0 RC3','0.9.10')]:
+    for old,oldpanel in [('1.0 RC2','0.9.9'),('1.0 RC3','0.9.10'),('1.0 RC4','0.9.11')]:
         fixture(old,oldpanel)
         for build,chrome in [(fail,skip),(compile_test,fail)]:
             try:setup.setup(roaming,local,'4',build,skip,chrome,skip)
@@ -67,8 +67,73 @@ with TemporaryDirectory() as tmp,patch.dict(setup.os.environ,SystemRoot=tmp,LOCA
         setup.setup(roaming,local,'4',compile_test,skip,skip,skip)
         assert (studio/'.studio-install').read_text().endswith(setup.VERSION) and setup.panel_version(panel)==setup.PANEL_VERSION
         assert any(p.read_text().endswith(old) for p in (studio.parent/'Backups').glob('*/.studio-install'))
+    # Exercise a staged handoff. Mock Windows-specific process and registry operations.
+    from contextlib import nullcontext
+    from unittest.mock import Mock
+    installed_manifest=studio/'Package.json'
+    assert installed_manifest.read_bytes()==(root/'Package.json').read_bytes()
+    assert (studio/'Update.py').is_file()
+    with patch.object(setup,'ROOT',studio),redirect_stdout(StringIO()) as installed_report:
+        setup.report_versions(roaming,local)
+    assert installed_report.getvalue().count('[current]')==3
+    real_setup=setup.setup
+    calls=[]
+    def simulated_install(appdata,localdir,mode):
+        assert mode=='4' and appdata==roaming and localdir==local
+        calls.append('install')
+        real_setup(appdata,localdir,mode,compile_test,skip,simulation,skip)
+    def fake_restart(args,cwd):
+        assert cwd==studio and args[0]==str(studio/'DeSignForge.exe')
+        calls.append('new' if args[1:]==['--updated'] else 'old')
+    variant=studio.parent/'StartJob12/Chrome/manifest.json'
+    prefs=local/'Documents/SignForge/settings.txt'
+    prefs.parent.mkdir(parents=True)
+    prefs.write_text('unchanged')
+    with patch.object(setup,'setup_lock',lambda _:nullcontext()),patch.object(setup,'wait_for_studio',lambda pid:calls.append(pid)),\
+         patch.object(setup,'setup',simulated_install),patch.object(setup,'ensure_closed',skip),patch.object(setup.subprocess,'Popen',fake_restart):
+        fixture('1.0 RC4','0.9.11')
+        simulation=fail
+        try:setup.update_all(roaming,local,123)
+        except RuntimeError as e:assert 'simulated' in str(e)
+        else:raise AssertionError('failed installation reopened as current')
+        assert calls==[123,'install','old']
+        assert (studio/'.studio-install').read_text().endswith('1.0 RC4') and setup.panel_version(panel)=='0.9.11'
+        calls.clear()
+        simulation=lambda folder:shutil.copytree(folder/'ProofPress/Chrome',variant.parent,dirs_exist_ok=True)
+        variant.write_text('{"version":"1.4.4"}')
+        setup.update_all(roaming,local,321)
+        assert calls==[321,'install','new'] and json.loads(variant.read_text())['version']==setup.CHROME_VERSION
+        assert (studio/'.studio-install').read_text().endswith(setup.VERSION) and setup.panel_version(panel)==setup.PANEL_VERSION
+        assert prefs.read_text()=='unchanged'
+        calls.clear()
+        for newer in [setup.VERSION,'1.0 RC99','1.0','1.0.1','2.0 RC1']:
+            fixture(newer,setup.PANEL_VERSION)
+            try:setup.update_all(roaming,local,555)
+            except RuntimeError as e:assert 'newer' in str(e)
+            else:raise AssertionError('allowed a downgrade')
+            assert calls==[555]
+            calls.clear()
+        fixture('1.0 RC4','0.9.11')
+        with patch.object(setup,'wait_for_studio',fail):
+            try:setup.update_all(roaming,local,123)
+            except RuntimeError as e:assert 'simulated' in str(e)
+            else:raise AssertionError('continued while Studio was open')
+            assert not calls
+    for active in ['Illustrator.exe','Job.exe','DeSignForge.exe']:
+        with patch.object(setup.subprocess,'run',return_value=Mock(stdout=active.encode())):
+            try:setup.ensure_closed()
+            except RuntimeError as e:assert active in str(e)
+            else:raise AssertionError(active+' should block installation')
+    checks=[]
+    def busy_before_swap():
+        if checks:raise RuntimeError('busy')
+        checks.append(1)
+    try:setup.setup(roaming,local,'4',compile_test,busy_before_swap,skip,skip)
+    except RuntimeError as e:assert str(e)=='busy'
+    else:raise AssertionError('missed a transfer started during setup')
+    assert (studio/'.studio-install').read_text().endswith('1.0 RC4') and setup.panel_version(panel)=='0.9.11'
     (studio/'.studio-install').unlink()
     try:setup.setup(roaming,local,'1',compile_test,skip,skip,skip)
     except RuntimeError as e:assert 'Unrecognized' in str(e)
     else:raise AssertionError('unmanaged path replaced')
-print('PASS: full payload, XAML, runtime parity, four install modes, version checks, RC2/RC3 upgrades, backups, rollback and unmanaged installs (simulated)')
+print('PASS: full payload, XAML, runtime parity, four install modes, version checks, RC2/RC3/RC4 upgrades, handoff, restart, busy apps, downgrade guard, backups, rollback and unmanaged installs (simulated)')

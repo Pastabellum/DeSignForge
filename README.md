@@ -1,16 +1,24 @@
-# DeSignForge Studio 1.0 RC4
+# DeSignForge Studio 1.0 RC5
 
-[Download DeSignForge-1.0-RC4.zip](https://github.com/Pastabellum/DeSignForge/releases/download/v1.0.0-rc.4/DeSignForge-1.0-RC4.zip) · [Release notes and checksum](https://github.com/Pastabellum/DeSignForge/releases/tag/v1.0.0-rc.4)
+[Download DeSignForge-1.0-RC5.zip](https://github.com/Pastabellum/DeSignForge/releases/download/v1.0.0-rc.5/DeSignForge-1.0-RC5.zip) · [Release notes and checksum](https://github.com/Pastabellum/DeSignForge/releases/tag/v1.0.0-rc.5)
 
-One Windows x64 installer for Studio 1.0 RC4, Illustrator 2026 panel 0.9.11, ProofPress 0.3.2 and Chrome 1.4.4. Created by Allen Dannhaeuser. The complete ZIP includes the runtime and catalog. GitHub’s automatic source archives omit them.
+One Windows x64 installer for Studio 1.0 RC5, Illustrator 2026 panel 0.9.12, ProofPress 0.3.2 and Chrome 1.4.5. Created by Allen Dannhaeuser. The complete ZIP includes the runtime and catalog. GitHub’s automatic source archives omit them.
 
-## Install or upgrade a design workstation
+## Update this PC from Studio
+
+Open the installed **DeSignForge Studio** shortcut. The sidebar checks GitHub in the background. When a newer complete release is available, finish transfers, save your work, close Illustrator and click **Update everything**. Studio verifies the download, backs up the managed installations, installs all components for this Windows user and reopens. Keep Illustrator closed until Studio restarts. A button on one computer updates that computer only.
+
+After updating, open or switch to a CoreBridge tab. Chrome 1.4.5 or later checks the installed extension files and requests a reload when it is safe. Refresh open CoreBridge tabs when prompted. If Chrome still shows an older version, reload DeSignForge at `chrome://extensions` and refresh those tabs.
+
+**Check for updates** retries the check without restarting. A failed connection leaves Studio usable. GitHub receives the request and Studio version. Customer, order and artwork data stay out of update requests. Published release candidates and stable releases are eligible. A commit by itself never triggers an installation.
+
+## One-time setup for new PCs and RC4 or earlier
 
 1. Sign in as the designer on Windows. Extract the complete ZIP into a fresh local folder. Finish Start Job transfers and close Studio and Illustrator.
-2. Run **Install or Update.cmd** and enter **4**. Setup uses the .NET Framework 4.8 compiler and backs up previous managed installations, including RC2 and RC3. Options 1–3 support partial installs.
-3. Open `chrome://extensions`. Reload DeSignForge if it already uses the installed folder. For a new install, disable legacy ProofPress, enable Developer mode, choose **Load unpacked** and select `%LOCALAPPDATA%\DeSignForge\StartJob12\Chrome`. Verify 1.4.4 and refresh CoreBridge tabs. [Chrome and Start Job instructions](FollowUps/README.md)
+2. Run **Install or Update.cmd** and enter **4**. Setup uses the .NET Framework 4.8 compiler and backs up previous managed installations, including RC2 through RC4. Options 1–3 support partial installs.
+3. Open `chrome://extensions`. Reload DeSignForge if it already uses the installed folder. For a new install, disable legacy ProofPress, enable Developer mode, choose **Load unpacked** and select `%LOCALAPPDATA%\DeSignForge\StartJob12\Chrome`. Verify 1.4.5 and refresh CoreBridge tabs. [Chrome and Start Job instructions](FollowUps/README.md)
 4. Launch **DeSignForge Studio** from Start. In Illustrator choose **Window → Extensions → DeSignForge**. Check the panel and ProofPress versions. Confirm the designer and store mailbox for each login. Start Job needs the shop Google Drive mounted at G:.
-5. If an old version appears, run **Check Versions.cmd** in the extracted installer. It checks installed versions, both proof scripts, backgrounds and the Chrome reader, and flags duplicate panel folders. Open `%LOCALAPPDATA%\DeSignForge\Studio\DeSignForge.exe` directly and re-pin that copy if needed. Portable installs stay in place.
+5. If an old version appears, run **Check Versions.cmd** in the extracted installer or installed RC5 folder. It checks installed versions, both proof scripts, backgrounds and the Chrome reader, and flags duplicate panel folders. Open `%LOCALAPPDATA%\DeSignForge\Studio\DeSignForge.exe` directly and re-pin that copy if needed. Portable installs stay in place.
 
 ## Proofs and banners
 

@@ -1,12 +1,19 @@
 # Handoff
 
-Studio 1.0 RC4 incorporates Quick Proof 77732f5 on the d3f15fe public main baseline, the 1.1 icon, panel 0.9.11, ProofPress 0.3.2 and Chrome 1.4.4. The tested package is pinned in SHA256SUMS.txt. The tested version is the code at tag v1.0.0-rc.4. Select option 4 for a full workstation. See README.md for paths and upgrade checks.
+## Release
 
-The 2027 forms have four spec columns. Scale and calculated areas stay in the designer dialog. Banner setup can create the document directly or save the plan for the panel. Check Versions.cmd detects older managed files and changes to the script, templates and reader.
+Studio 1.0 RC5 targets public tag v1.0.0-rc.5 on the b848cdf RC4 baseline. The complete workstation includes panel 0.9.12, ProofPress 0.3.2, Chrome 1.4.5, Start Job and the Studio 1.1 icon. The tested archive is pinned in SHA256SUMS.txt. See README.md for the download and installation paths. Publish the full ZIP and checksum together and verify the tag against main.
 
-## Local checks
+Install option 4 once per Windows user. Reload the existing unpacked extension once or load it on a new PC. Future releases appear on Studio launch and through Check for updates. Update everything updates the current PC and user. It requires the installed shortcut, completed transfers and closed Illustrator. Studio checks published stable releases and release candidates. An offline check failure leaves all tools usable.
 
-- Extracted and checked all 394 payload files, matched the desktop, signed panel and manual copies, verified the local panel signature and installer pin, and reproduced the release ZIP checksum. The RC2 installer bundled panel 0.9.9.
-- Compiled Studio and Job.cs against .NET Framework 4.8 references in C# 5 mode. Ran managed native helper tests, 48 banner plans and simulated settings handlers. Simulated fresh installs, RC2/RC3 upgrades, shortcut handling, backups, failure rollback, unknown folders and version drift.
-- Passed Node tests for units, dimension lines, library, banner drawing and both proof orientations. Chromium covered the panel with a simulated Illustrator host, banner intake, Start Job, contact detection, email drafting and both order types. The saved hem-only product produced identical PP1 data from the packaged button and offline importer. The simulated customer proof showed the expected stock, graphics, finish, size and faces without overflow. Other grommet and double-sided cases used fictional products.
-- No live email, order edits or customer files were published. Real Windows installation, Chrome native registration, Illustrator UI, PDF appearance, physical output and live CoreBridge modifier variants need the first workstation check in ROADMAP.md.
+## Local verification
+
+- Verified all 396 payload files and Package.json in the RC5 installer and reproduced the ZIP byte for byte. Checked the panel signature, installer pin, source parity and version guard. The panel footer shows its own version and ProofPress independently of the desktop app.
+- Compiled Studio and Start Job against .NET Framework 4.8 references in C# 5 mode. Exercised the updater subprocess with Mono and local Python, including a GitHub check and a refused downgrade. Passed ten groups of Python tests covering release selection, damaged files, path checks, staging and cleanup. A simulated older client staged the full RC5 ZIP.
+- Simulated all four installation modes, RC2 through RC4 upgrades, version checks from the installed copy, shortcuts, backups, setup handoff, busy apps, failure rollback, restart and downgrade refusal. Windows process and registry operations were mocked.
+- Passed the units, dimensions, library, 48 banner plans, banner setup, two 2027 layouts, panel and Chrome suites. In Chromium with simulated extension APIs, a changed Chrome manifest triggered a reload request after drafts, setup edits and transfers ended. No additional permissions were added.
+- The packaged button and offline reader produced matching proof data on the private hem-only sample. The simulated proof showed the expected material, printing, finish, dimensions and faces. No customer data, shop masters or signing keys are release inputs.
+
+## Next workstation check
+
+Follow ROADMAP.md on a Windows design PC first. Verify the installed shortcut, Chrome helper registration, live Illustrator output and General units. On the next release, verify the update restart and actual unpacked extension reload on that PC before rolling out to others.

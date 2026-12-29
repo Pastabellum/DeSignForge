@@ -21,7 +21,7 @@ class Test(unittest.TestCase):
             root=Path(tmp)/'Studio'
             source=root/'Source'
             source.mkdir(parents=True)
-            for n in ['Library.cs','Transfer.cs','Banner.cs','Split.cs','Split.xaml','Library.xaml']:(source/n).write_text('test')
+            for n in ['Library.cs','Transfer.cs','Banner.cs','Split.cs','Updates.cs','Split.xaml','Library.xaml']:(source/n).write_text('test')
             for n in [u.EXE,'Index Library.jsx','Apply Preset.jsx']:(root/n).write_text('original')
             programs=Path(tmp)/'Start'
             programs.mkdir()
@@ -30,6 +30,7 @@ class Test(unittest.TestCase):
             desktop=Path(tmp)/'Desktop'
             def compile(args,**opts):
                 self.assertIn('/win32icon:'+u.ICO,args)
+                self.assertIn('Updates.cs',args)
                 self.assertTrue((opts['cwd']/u.ICO).exists())
                 (opts['cwd']/u.EXE).write_text('new')
             with patch.dict(u.os.environ,{'SystemRoot':tmp}),patch.object(u.subprocess,'run',compile),patch.object(u,'powershell'):

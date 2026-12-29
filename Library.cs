@@ -518,6 +518,7 @@ partial class Library {
 
  w.KeyDown+=(s,e)=>{if(e.Key==Key.F&&Keyboard.Modifiers==ModifierKeys.Control){Input("Query").Focus();Input("Query").SelectAll();e.Handled=true;}};
  if(testing){w.Width=1140;w.Height=760;w.ShowInTaskbar=false;w.WindowStartupLocation=WindowStartupLocation.Manual;w.Left=-30000;w.Top=-30000;}
+ if(!testing)ConnectUpdates(args.Contains("--updated"));
  w.Loaded+=async(s,e)=>{try{await Reload();}catch(Exception ex){if(testing)throw;B("Rescan").IsEnabled=B("Sources").IsEnabled=true;MessageBox.Show(w,ex.Message);return;}if(testing){
  category=3;Families();Input("Query").Text="fashion";await Task.Delay(1100);w.UpdateLayout();
  var b=new RenderTargetBitmap((int)w.ActualWidth,(int)w.ActualHeight,96,96,PixelFormats.Pbgra32);b.Render((Visual)w.Content);var png=new PngBitmapEncoder();png.Frames.Add(BitmapFrame.Create(b));using(var file=File.Create(args[1]+".png"))png.Save(file);

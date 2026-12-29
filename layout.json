@@ -56,7 +56,9 @@
   "Source/Split.cs": "Split.cs",
   "Source/Split.xaml": "Split.xaml",
   "Source/Transfer.cs": "Transfer.cs",
+  "Source/Updates.cs": "Updates.cs",
   "Start Studio.cmd": "Start Studio.cmd",
   "Start here.txt": "Start here.txt",
-  "StudioIcon/UpdateIcon.py": "StudioIcon/UpdateIcon.py"
+  "StudioIcon/UpdateIcon.py": "StudioIcon/UpdateIcon.py",
+  "Update.py": "Update.py"
 }

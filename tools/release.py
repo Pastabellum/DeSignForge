@@ -1,17 +1,61 @@
 """Assemble an offline release using only verified RC3 runtime and library files."""
 import argparse
+import ast
 from hashlib import sha256
 from pathlib import Path
 import json
+import re
+import xml.etree.ElementTree as ET
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = 'DeSignForge-1.0-RC3'
-NAME = 'DeSignForge-1.0-RC4'
+NAME = 'DeSignForge-1.0-RC5'
 DONOR = 'e1247dc244ffcdae5807584a67b7bb2890171eaa4f9803c2a3e859efa8cf681e'
 
 def digest(data):
     return sha256(data).hexdigest()
+
+def check_versions(files):
+    """Check the actual payload before --refresh can bless a mixed release."""
+    def constants(path):
+        return {node.targets[0].id:node.value.value for node in ast.parse(files[path], path).body
+                if isinstance(node,ast.Assign) and isinstance(node.targets[0],ast.Name)
+                and isinstance(node.value,ast.Constant)}
+
+    for path in ('PDF/python.exe','Update.py','Source/Updates.cs'):
+        if not files.get(path):
+            raise ValueError('Missing updater file: '+path)
+    setup = constants('Setup.py')
+    studio = setup['VERSION']
+    version, _, rc = studio.partition(' RC')
+    tag = 'v'+version+('.0' if version.count('.') == 1 else '')+('-rc.'+rc if rc else '')
+    if NAME != 'DeSignForge-'+studio.replace(' ','-') or constants('Update.py')['CURRENT'] != tag:
+        raise ValueError('Studio archive, Setup.py and updater tag disagree: expected '+tag)
+    if not re.search(r'STUDIO\s*/\s*'+re.escape(studio)+r'\s*<',files['Source/Library.xaml'].decode()):
+        raise ValueError('Studio label should read '+studio)
+    if json.loads(files['ProofPress/Chrome/manifest.json'])['version'] != setup['CHROME_VERSION']:
+        raise ValueError('Chrome manifest and Setup.py disagree')
+
+    panel = 'Manual Panel/'+setup['PANEL']+'/'
+    xml = ET.fromstring(files[panel+'CSXS/manifest.xml'])
+    ui = files[panel+'index.html'].decode()
+    expected = setup['PANEL_VERSION']
+    if (xml.get('ExtensionBundleId') != setup['PANEL'] or xml.get('ExtensionBundleVersion') != expected
+            or {e.get('Version') for e in xml.findall('ExtensionList/Extension')} != {expected}
+            or 'Panel '+expected+'<' not in ui):
+        raise ValueError('Panel manifest and label should read '+expected)
+    proof = files['ProofPress/Illustrator/ProofPress.jsx']
+    labels = re.findall(r'ProofPress\s+(?:/\s*\w+\s+)?(\d+\.\d+\.\d+)\b',proof.decode())
+    if (set(labels) != {setup['PROOF_VERSION']} or 'ProofPress '+setup['PROOF_VERSION']+'<' not in ui
+            or files[panel+'ProofPress.jsx'] != proof):
+        raise ValueError('ProofPress scripts and panel label should match '+setup['PROOF_VERSION'])
+
+    # Check compiler arguments, since the launcher also lists files in its preflight.
+    inputs = r'(?:/target:winexe|sources\s*=|names\.append\()[^\r\n]*\bUpdates\.cs\b'
+    for path in ('Setup.py','StudioIcon/UpdateIcon.py','Start Studio.cmd','Source/Build.ps1'):
+        if not re.search(inputs, files[path].decode()):
+            raise ValueError('Updates.cs missing from Studio compiler inputs in '+path)
 
 def assemble(base, output, refresh=False):
     if digest(base.read_bytes()) != DONOR:
@@ -34,6 +78,7 @@ def assemble(base, output, refresh=False):
             files['Manual Panel/com.designforge.proof/'+name] = blob
     if digest(files['DeSignForge.zxp']).upper() not in files['Install Panel.ps1'].decode():
         raise ValueError('Panel installer checksum is stale')
+    check_versions(files)
     manifest = {name:digest(files[name]) for name in sorted(files)}
     path = ROOT / 'Package.json'
     if refresh:

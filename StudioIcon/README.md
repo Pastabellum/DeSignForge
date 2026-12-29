@@ -1,6 +1,6 @@
 # DeSignForge Studio · Windows icon update 1.1
 
-RC4 includes the icon and shortcuts. These separate steps are for older Studio installations.
+RC4 and later include the icon and shortcuts. These separate steps are for older Studio installations.
 
 Close Studio, extract the complete ZIP and double-click Install-Icon.cmd. For a nonstandard install, drag the installed Studio folder onto that file. Launch from the new DeSignForge Studio shortcut. If a pinned icon stays generic, unpin it and pin the new shortcut.
 

@@ -1,6 +1,6 @@
 $ErrorActionPreference = 'Stop'
 Set-Location -LiteralPath $PSScriptRoot
-$name = 'DeSignForge-1.0-RC4'
+$name = 'DeSignForge-1.0-RC5'
 $zip = "$name.zip"
 $hash = ((Get-Content SHA256SUMS.txt | Where-Object { $_.EndsWith("  $zip") }) -split ' ')[0]
 if ((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash -ne $hash) { throw 'Check the release ZIP.' }

@@ -1,4 +1,4 @@
-DeSignForge Studio 1.0 RC4   |   ProofPress 0.3.2   |   Windows x64 + Illustrator 2026
+DeSignForge Studio 1.0 RC5   |   ProofPress 0.3.2   |   Windows x64 + Illustrator 2026
 
 PROOFPRESS 0.3.2
 Proof rulers follow the source document. If General was already set to
@@ -23,15 +23,29 @@ Open the Start menu shortcut after upgrading. Old portable copies and
 pinned shortcuts may still open an older version. Check versions with
 Check Versions.cmd and re-pin the installed app if needed.
 
-Run setup again from each NEW download to update. No automatic network checks.
+UPDATES ON THIS PC
+Studio checks published GitHub releases in the background at launch.
+Click Check for updates to retry. Studio works offline between updates.
+For a newer release, save your work, finish transfers and close Illustrator.
+Click Update everything. Studio verifies the download, installs all four
+workstation components and the Start Job helper, then reopens automatically.
+Keep Illustrator closed until Studio reopens. This updates your Windows
+login on this PC. It does not change other workstations.
+Reload DeSignForge once in chrome://extensions when upgrading from Chrome
+1.4.4 or earlier. For later updates, return to CoreBridge and refresh the
+tabs when prompted. If needed, use Reload on the extensions page.
+If setup stops, check %LOCALAPPDATA%\DeSignForge\Logs. You can still
+extract a new complete ZIP and run Install or Update.cmd offline.
+
 Keep personal artwork outside the managed install folders. Setup replaces
 those folders, backs them up and leaves older portable builds alone.
 To revert, close both apps. Move the new folders aside before restoring
 the corresponding dated backup to the original location.
 Desktop backups   %LOCALAPPDATA%\DeSignForge\Backups
+Chrome backups    %LOCALAPPDATA%\DeSignForge\StartJob12-backup-*
 Panel backups     %APPDATA%\DeSignForge\Panel backups
 Panel location    %APPDATA%\Adobe\CEP\extensions\com.designforge.proof
-This release includes Illustrator panel 0.9.11 and Chrome 1.4.4.
+This release includes Illustrator panel 0.9.12 and Chrome 1.4.5.
 Verify native saves and artwork placement on one Windows workstation first.
 
 DESIGN ELEMENTS
@@ -47,11 +61,11 @@ The width and height labels sit inside breaks in the dimension lines.
 When imported and selected sizes differ, verify the job and source scale.
 Use selected size x scale only when the artwork is the intended reference.
 
-COREBRIDGE 1.4.4
+COREBRIDGE 1.4.5
 Use full setup option 4. For Chrome only, run the Install.cmd beside the
 Chrome folder. Disable legacy ProofPress extensions. In chrome://extensions,
 choose Reload on DeSignForge or Developer mode > Load unpacked and select
-%LOCALAPPDATA%\DeSignForge\StartJob12\Chrome. Check 1.4.4, refresh the
+%LOCALAPPDATA%\DeSignForge\StartJob12\Chrome. Check 1.4.5, refresh the
 CoreBridge tabs and copy a fresh product. Verify sizes marked estimated.
 
 QUICK PROOF
